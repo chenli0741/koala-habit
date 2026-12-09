@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { BookRecord } from "./data/bookCatalog";
+import { KoalaWorld } from "./game/KoalaWorld";
 
 type Child = {
   id: string;
@@ -126,6 +127,7 @@ type TaskTemplate = {
 type AuthMode = "login" | "register";
 type AdminView = "overview" | "tasks" | "templates" | "family" | "rules" | "history" | "books";
 type AppMode = "child" | "parent";
+type ChildView = "world" | "tasks";
 type CalendarView = "day" | "week" | "month";
 type TaskLayout = "left" | "split" | "right";
 type TaskKind = "completion" | "timed" | "schedule";
@@ -133,6 +135,14 @@ type Language = "en" | "zh";
 type RepeatUpdateScope = "single" | "future";
 
 type TaskForm = {
+  academy?: {
+    subject: "math" | "reading" | "chinese" | "science";
+    grade: string;
+    topicIds: string;
+    questionCount: string;
+    difficulty: string;
+    mode: string;
+  };
   assessment: string;
   attachments: TaskAttachment[];
   category: string;
@@ -200,6 +210,7 @@ type TaskFilters = {
 
 const configuredApiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
 type WebSession = {
+  academyToken?: string;
   appMode?: AppMode;
   familyId: string;
 };
@@ -217,6 +228,17 @@ function apiBaseUrl() {
 }
 
 const zh: Record<string, string> = {
+  academyPractice: "Koala Academy 练习",
+  academyLaunch: "开始 Academy 练习",
+  academyGrade: "年级（3–6，留空使用 Academy 学生年级）",
+  academySubject: "科目",
+  academyTopics: "知识点 ID（逗号分隔，可留空）",
+  academyQuestionCount: "题数",
+  academyDifficulty: "难度",
+  academyMode: "练习模式",
+  academyFirstTry: "首次独立答对",
+  academyHints: "使用提示",
+  academyCancel: "取消 Academy 任务",
   account: "账号",
   accountRegistered: "家长账号已注册。",
   confirmPassword: "确认密码",
@@ -383,6 +405,17 @@ const zh: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
+  academyPractice: "Koala Academy practice",
+  academyLaunch: "Start Academy practice",
+  academyGrade: "Grade (3–6, blank uses the Academy student’s grade)",
+  academySubject: "Subject",
+  academyTopics: "Topic IDs (comma-separated, optional)",
+  academyQuestionCount: "Question count",
+  academyDifficulty: "Difficulty",
+  academyMode: "Practice mode",
+  academyFirstTry: "First-try correct",
+  academyHints: "Hints used",
+  academyCancel: "Cancel Academy task",
   actualMinutes: "Actual time",
   bookCatalog: "Content catalog",
   bookCatalogEndpoint: "Catalog endpoint",
@@ -452,16 +485,17 @@ function readWebSession() {
 
   try {
     const session = JSON.parse(value) as Partial<WebSession>;
-    return session.familyId ? { appMode: session.appMode, familyId: session.familyId } : null;
+    return session.familyId ? { academyToken: session.academyToken, appMode: session.appMode, familyId: session.familyId } : null;
   } catch {
     window.localStorage.removeItem(webSessionKey);
     return null;
   }
 }
 
-function saveWebSession(familyId: string, appMode?: AppMode) {
+function saveWebSession(familyId: string, appMode?: AppMode, academyToken?: string | null) {
   const previous = readWebSession();
-  window.localStorage.setItem(webSessionKey, JSON.stringify({ appMode: appMode ?? previous?.appMode, familyId }));
+  const token = academyToken === undefined && previous?.familyId === familyId ? previous.academyToken : academyToken;
+  window.localStorage.setItem(webSessionKey, JSON.stringify({ academyToken: token, appMode: appMode ?? previous?.appMode, familyId }));
 }
 
 function clearWebSession() {
@@ -639,6 +673,7 @@ export default function Page() {
   const [language, setLanguage] = useState<Language>("en");
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>("child");
+  const [childView, setChildView] = useState<ChildView>("world");
   const [adminView, setAdminView] = useState<AdminView>("overview");
   const [family, setFamily] = useState<Family | null>(null);
   const [missions, setMissions] = useState<Mission[]>([]);
@@ -668,6 +703,9 @@ export default function Page() {
   const [editingChildId, setEditingChildId] = useState<string | null>(null);
   const [taskForm, setTaskForm] = useState<TaskForm>(emptyTaskForm);
   const [taskKind, setTaskKind] = useState<TaskKind>("completion");
+  const academyRequest = useRef<{ body: string; id: string } | null>(null);
+  const savingAcademy = useRef(false);
+  const launchingAcademy = useRef(false);
   const [templateForm, setTemplateForm] = useState<TemplateForm>(emptyTemplateForm);
   const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
@@ -726,6 +764,21 @@ export default function Page() {
       void loadChildData(activeChild.id);
     }
   }, [activeChild?.id, calendarAnchorDate, calendarView, filters.dateFrom, filters.dateTo]);
+
+  useEffect(() => {
+    if (!activeChild || !missions.some((mission) => mission.source === "koala_academy" && mission.status === "todo")) return;
+    const refresh = () => void loadChildData(activeChild.id);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") refresh();
+    }, 15000);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+      window.clearInterval(timer);
+    };
+  }, [activeChild?.id, missions, calendarAnchorDate, calendarView, filters.dateFrom, filters.dateTo]);
 
   useEffect(() => {
     if (isSignedIn) {
@@ -891,7 +944,7 @@ export default function Page() {
         : { email: account.email, name: account.name, password: account.password };
 
     try {
-      const data = await request<{ family: Family; session?: { familyId?: string; token?: string } }>(path, {
+      const data = await request<{ family: Family; session?: { familyId?: string; academyToken?: string } }>(path, {
         body: JSON.stringify(payload),
         method: "POST"
       });
@@ -900,7 +953,7 @@ export default function Page() {
       setIsSignedIn(true);
       setMessage(authMode === "login" ? "" : t("accountRegistered"));
       const nextAppMode = data.family.children.length > 0 ? "child" : "parent";
-      saveWebSession(data.session?.familyId ?? data.family.id, nextAppMode);
+      saveWebSession(data.session?.familyId ?? data.family.id, nextAppMode, data.session?.academyToken ?? null);
       setAppMode(nextAppMode);
       setAdminView(authMode === "login" && data.family.children.length > 0 ? "overview" : "family");
 
@@ -931,7 +984,7 @@ export default function Page() {
     const nextAppMode = data.family.children.length > 0 ? "child" : "parent";
     setAppMode(nextAppMode);
     setMessage(t("googleSaved"));
-    saveWebSession(data.session?.familyId ?? data.family.id, nextAppMode);
+    saveWebSession(data.session?.familyId ?? data.family.id, nextAppMode, null);
     await loadFamily(data.session?.familyId ?? data.family.id);
   }
 
@@ -1043,7 +1096,41 @@ export default function Page() {
       payload.scheduledTime = normalizedForm.scheduledTime;
     }
 
-    if (editingMissionId) {
+    if (!editingMissionId && taskKind === "completion" && taskForm.academy) {
+      if (savingAcademy.current) return;
+      savingAcademy.current = true;
+      const settings = taskForm.academy;
+      const body = JSON.stringify({
+        ...payload,
+        occurrenceDate: normalizedForm.occurrenceDate || todayKey(),
+        academy: {
+          subject: settings.subject,
+          grade: settings.grade ? Number(settings.grade) : undefined,
+          questionCount: Number(settings.questionCount),
+          difficulty: settings.difficulty,
+          mode: settings.mode,
+          topicIds: settings.topicIds.split(",").map((topic) => topic.trim()).filter(Boolean)
+        }
+      });
+      try {
+        if (academyRequest.current?.body !== body) {
+          academyRequest.current = { body, id: academyRequestId() };
+        }
+        const result = await request<{ id: string; setupError?: string }>("/academy/missions", {
+          method: "POST",
+          headers: academyHeaders(),
+          body: JSON.stringify({ ...JSON.parse(body), requestId: academyRequest.current.id })
+        });
+        academyRequest.current = null;
+        setSelectedMissionId(result.id);
+        setMessage(result.setupError ? `${t("taskCreated")} ${result.setupError}` : t("taskCreated"));
+      } catch (error) {
+        setMessage(readableRequestError(error, t));
+        return;
+      } finally {
+        savingAcademy.current = false;
+      }
+    } else if (editingMissionId) {
       const editingMission = missions.find((mission) => mission.id === editingMissionId);
 
       if (editingMission && isRepeatMission(editingMission)) {
@@ -1089,11 +1176,42 @@ export default function Page() {
   }
 
   function startCompleteTask(mission: Mission) {
+    if (mission.source === "koala_academy") {
+      if (mission.status === "todo") void startAcademyPractice(mission.id);
+      return;
+    }
     setCompletionDialogMissionId(mission.id);
     setCompletionDialogNote(latestCompletionNote(mission) ?? "");
   }
 
+  async function startAcademyPractice(id: string) {
+    if (launchingAcademy.current) return;
+    launchingAcademy.current = true;
+    try {
+      const { launchUrl } = await request<{ launchUrl: string }>(`/academy/missions/${encodeURIComponent(id)}/launch`, {
+        method: "POST",
+        headers: academyHeaders()
+      });
+      window.location.assign(launchUrl);
+    } catch (error) {
+      setMessage(readableRequestError(error, t));
+    } finally {
+      launchingAcademy.current = false;
+    }
+  }
+
   async function deleteTask(missionId: string) {
+    if (missions.some((mission) => mission.id === missionId && mission.source === "koala_academy")) {
+      try {
+        await request(`/academy/missions/${encodeURIComponent(missionId)}/cancel`, {
+          method: "POST", headers: academyHeaders()
+        });
+        await loadFamily();
+      } catch (error) {
+        setMessage(readableRequestError(error, t));
+      }
+      return;
+    }
     await request(`/families/demo/missions/${missionId}`, { method: "DELETE" });
     setMessage(t("taskDeleted"));
     setSelectedMissionId(null);
@@ -1317,6 +1435,7 @@ export default function Page() {
     setMissions([]);
     setTemplates([]);
     setAdminView("overview");
+    setChildView("world");
     setMessage("");
     clearWebSession();
   }
@@ -1335,6 +1454,9 @@ export default function Page() {
 
   function switchAppMode(mode: AppMode) {
     setAppMode(mode);
+    if (mode === "child") {
+      setChildView("world");
+    }
     if (family) {
       saveWebSession(family.id, mode);
     }
@@ -1394,6 +1516,31 @@ export default function Page() {
   }
 
   if (appMode === "child" && activeChild) {
+    if (childView === "world") {
+      return (
+        <KoalaWorld
+          activeChild={activeChild}
+          children={family?.children ?? [activeChild]}
+          familyName={family?.name}
+          language={language}
+          missions={missions}
+          totalEnergy={totalEnergy}
+          onLanguage={setLanguage}
+          onLogout={logout}
+          onModeChange={switchAppMode}
+          onOpenTasks={() => setChildView("tasks")}
+          onOpenTask={(missionId) => {
+            const mission = missions.find((item) => item.id === missionId);
+            if (mission) {
+              setCalendarAnchorDate(missionDateKey(mission));
+            }
+            setSelectedMissionId(missionId);
+            setChildView("tasks");
+          }}
+        />
+      );
+    }
+
     if (isPhoneViewport) {
       return (
         <ChildPhoneAppPage
@@ -1415,6 +1562,7 @@ export default function Page() {
           onLanguage={setLanguage}
           onLogout={logout}
           onModeChange={switchAppMode}
+          onOpenWorld={() => setChildView("world")}
           onSelectMission={(mission) => {
             setCalendarAnchorDate(missionDateKey(mission));
             setSelectedMissionId(mission.id);
@@ -1445,6 +1593,7 @@ export default function Page() {
         onLanguage={setLanguage}
         onLogout={logout}
         onModeChange={switchAppMode}
+        onOpenWorld={() => setChildView("world")}
         onSelectMission={(mission) => {
           setCalendarAnchorDate(missionDateKey(mission));
           setSelectedMissionId(mission.id);
@@ -2001,6 +2150,7 @@ function ChildAppPage({
   onLanguage,
   onLogout,
   onModeChange,
+  onOpenWorld,
   onSelectMission,
   onViewChange,
   selectedMissionId,
@@ -2019,6 +2169,7 @@ function ChildAppPage({
   onLanguage: (language: Language) => void;
   onLogout: () => void;
   onModeChange: (mode: AppMode) => void;
+  onOpenWorld: () => void;
   onSelectMission: (mission: Mission) => void;
   onViewChange: (view: CalendarView) => void;
   selectedMissionId: string | null;
@@ -2070,6 +2221,7 @@ function ChildAppPage({
             <p>{language === "zh" ? "阅读、数学、音乐、中文、运动和生活习惯。" : "Summer habits: reading, math, music, Chinese, and soccer."}</p>
           </div>
           <div className="childHeaderActions">
+            <button className="secondary" type="button" onClick={onOpenWorld}>{language === "zh" ? "主地图" : "World"}</button>
             <LanguageMenu language={language} onLanguage={onLanguage} />
             <button className="secondary" type="button" onClick={() => onModeChange("parent")}>Parent</button>
             <button className="iconButton" type="button" aria-label="Logout" onClick={onLogout}>☰</button>
@@ -2154,6 +2306,7 @@ function ChildPhoneAppPage({
   onLanguage,
   onLogout,
   onModeChange,
+  onOpenWorld,
   onSelectMission,
   onViewChange,
   selectedMissionId,
@@ -2173,6 +2326,7 @@ function ChildPhoneAppPage({
   onLanguage: (language: Language) => void;
   onLogout: () => void;
   onModeChange: (mode: AppMode) => void;
+  onOpenWorld: () => void;
   onSelectMission: (mission: Mission) => void;
   onViewChange: (view: CalendarView) => void;
   selectedMissionId: string | null;
@@ -2196,6 +2350,7 @@ function ChildPhoneAppPage({
       <header className="phoneHero">
         <div className="phoneTopBar">
           <button className="phoneIconButton" type="button" aria-label={isChinese ? "退出" : "Logout"} onClick={onLogout}>☰</button>
+          <button className="phoneIconButton" type="button" aria-label={isChinese ? "主地图" : "World"} onClick={onOpenWorld}>{isChinese ? "图" : "W"}</button>
           <LanguageMenu language={language} onLanguage={onLanguage} />
         </div>
         <div className="phoneProfileRow">
@@ -2364,9 +2519,7 @@ function PhoneMissionSheet({ mission, onClose, onComplete, t }: { mission: Missi
           <div><dt>{t("timeLimit")}</dt><dd>{mission.timeLimitMinutes ? `${mission.timeLimitMinutes} min` : t("anyTime")}</dd></div>
           <div><dt>{t("reward")}</dt><dd>+{mission.energy}</dd></div>
         </dl>
-        <button className="phoneCompleteButton" type="button" onClick={() => onComplete(mission)}>
-          {mission.status === "done" ? t("supplementCompletionNote") : t("confirmComplete")}
-        </button>
+        <MissionAction className="phoneCompleteButton" mission={mission} onClick={onComplete} t={t} />
       </section>
     </div>
   );
@@ -2437,9 +2590,7 @@ function ChildMissionDetail({ mission, onComplete, t }: { mission: Mission; onCo
         <div><dt>{t("timeLimit")}</dt><dd>{mission.timeLimitMinutes ? `${mission.timeLimitMinutes} min` : t("anyTime")}</dd></div>
         <div><dt>{t("reward")}</dt><dd>+{mission.energy}</dd></div>
       </dl>
-      <button className="childCompleteButton" type="button" onClick={() => onComplete(mission)}>
-        {mission.status === "done" ? t("supplementCompletionNote") : t("confirmComplete")}
-      </button>
+      <MissionAction className="childCompleteButton" mission={mission} onClick={onComplete} t={t} />
     </div>
   );
 }
@@ -2668,6 +2819,7 @@ function TaskFormView({
   const isFlexible = taskKind === "completion";
   const isTimed = taskKind === "timed";
   const isSchedule = taskKind === "schedule";
+  const academy = isFlexible && !editing ? form.academy : undefined;
 
   return (
     <form className="taskForm" onSubmit={onSubmit}>
@@ -2699,21 +2851,44 @@ function TaskFormView({
         ))}
       </div>
       <div className="formGrid">
+        {isFlexible && !editing ? (
+          <label>
+            <span>{t("academyPractice")}</span>
+            <input type="checkbox" checked={Boolean(academy)} onChange={(event) => onChange({
+              ...form,
+              academy: event.target.checked ? { subject: "math", grade: "", topicIds: "", questionCount: "10", difficulty: "adaptive", mode: "practice" } : undefined
+            })} />
+          </label>
+        ) : null}
+        {academy ? <>
+          <label>{t("academySubject")}<select value={academy.subject} onChange={(event) => onChange({ ...form, academy: { ...academy, subject: event.target.value as typeof academy.subject } })}>
+            <option value="math">Math</option><option value="reading">Reading</option><option value="chinese">中文</option><option value="science">Science</option>
+          </select></label>
+          <label>{t("academyGrade")}<input type="number" min="3" max="6" value={academy.grade} onChange={(event) => onChange({ ...form, academy: { ...academy, grade: event.target.value } })} /></label>
+          <label>{t("academyQuestionCount")}<input type="number" required min="1" max="50" value={academy.questionCount} onChange={(event) => onChange({ ...form, academy: { ...academy, questionCount: event.target.value } })} /></label>
+          <label>{t("academyDifficulty")}<select value={academy.difficulty} onChange={(event) => onChange({ ...form, academy: { ...academy, difficulty: event.target.value } })}>
+            <option value="adaptive">Adaptive</option><option value="foundation">Foundation</option><option value="advanced">Advanced</option><option value="challenge">Challenge</option>
+          </select></label>
+          <label>{t("academyMode")}<select value={academy.mode} onChange={(event) => onChange({ ...form, academy: { ...academy, mode: event.target.value } })}>
+            <option value="practice">Practice</option><option value="diagnostic">Diagnostic</option><option value="review">Review</option><option value="mistake_variant">Mistake variant</option>
+          </select></label>
+          <label>{t("academyTopics")}<input value={academy.topicIds} onChange={(event) => onChange({ ...form, academy: { ...academy, topicIds: event.target.value } })} /></label>
+        </> : null}
         <label>Icon<input value={form.icon} onChange={(event) => onChange({ ...form, icon: event.target.value })} /></label>
         <label>{t("taskName")}<input value={form.title} onChange={(event) => onChange({ ...form, title: event.target.value })} /></label>
-        {!isSchedule ? <label>{t("category")}<CategorySelect t={t} value={form.category} onChange={(category) => onChange({ ...form, category })} /></label> : null}
+        {!isSchedule && !academy ? <label>{t("category")}<CategorySelect t={t} value={form.category} onChange={(category) => onChange({ ...form, category })} /></label> : null}
         <label>{t("themeColor")}<input type="color" value={form.tone} onChange={(event) => onChange({ ...form, tone: event.target.value })} /></label>
         <label className={isSchedule ? "wide" : ""}>{isSchedule ? t("locationNotes") : t("dailyTarget")}<input value={form.target} onChange={(event) => onChange({ ...form, target: event.target.value })} /></label>
         {isTimed ? <label>{t("targetApp")}<input placeholder="YouTube;Minecraft" value={form.targetApp} onChange={(event) => onChange({ ...form, targetApp: event.target.value })} /></label> : null}
         <label>{t("rewardEnergy")}<input type="number" value={form.energy} onChange={(event) => onChange({ ...form, energy: event.target.value })} /></label>
-        {!isSchedule ? <label>{t("totalSteps")}<input type="number" min="1" value={form.total} onChange={(event) => onChange({ ...form, total: event.target.value })} /></label> : null}
-        {!isSchedule ? <label>{t("source")}<SourceSelect t={t} value={form.source} onChange={(source) => onChange({ ...form, source })} /></label> : null}
+        {!isSchedule && !academy ? <label>{t("totalSteps")}<input type="number" min="1" value={form.total} onChange={(event) => onChange({ ...form, total: event.target.value })} /></label> : null}
+        {!isSchedule && !academy ? <label>{t("source")}<SourceSelect t={t} value={form.source} onChange={(source) => onChange({ ...form, source })} /></label> : null}
         <label>{t("startDate")}<input type="date" value={form.occurrenceDate ?? ""} onChange={(event) => onChange({ ...form, occurrenceDate: event.target.value })} /></label>
         <label>{t("startTime")}<input type="time" value={form.scheduledTime ?? ""} onChange={(event) => onChange({ ...form, scheduledTime: event.target.value })} /></label>
         <label>{t("endDate")}<input type="date" value={form.endDate ?? ""} onChange={(event) => onChange({ ...form, endDate: event.target.value })} /></label>
         <label>{t("endTime")}<input type="time" value={form.endTime ?? ""} onChange={(event) => onChange({ ...form, endTime: event.target.value })} /></label>
         <label>{t("suggestedDuration")}<input type="number" min="0" value={form.suggestedMinutes ?? ""} onChange={(event) => onChange({ ...form, suggestedMinutes: event.target.value, timeLimitMinutes: isTimed ? event.target.value : form.timeLimitMinutes })} /></label>
-        <RepeatRuleEditor value={form.repeatRule ?? ""} onChange={(repeatRule) => onChange({ ...form, repeatRule })} t={t} />
+        {!academy ? <RepeatRuleEditor value={form.repeatRule ?? ""} onChange={(repeatRule) => onChange({ ...form, repeatRule })} t={t} /> : null}
         {!isTimed ? <ExpandableTextarea label={isSchedule ? t("reminderNotes") : t("detailedContent")} t={t} value={form.detail} onChange={(detail) => onChange({ ...form, detail })} /> : null}
         {isFlexible ? <ExpandableTextarea hint={t("goalsCardHint")} label={t("goals")} t={t} value={form.goals} onChange={(goals) => onChange({ ...form, goals })} /> : null}
         {isFlexible ? <label>{t("materials")}<input value={form.materials} onChange={(event) => onChange({ ...form, materials: event.target.value })} /></label> : null}
@@ -3201,6 +3376,18 @@ function isTimedMission(mission: Mission) {
   );
 }
 
+function MissionAction({ className, mission, onClick, t }: {
+  className: string;
+  mission: Mission;
+  onClick: (mission: Mission) => void;
+  t: (key: string) => string;
+}) {
+  const academy = mission.source === "koala_academy";
+  if (academy && mission.status !== "todo") return null;
+  const label = academy ? "academyLaunch" : mission.status === "done" ? "supplementCompletionNote" : "confirmComplete";
+  return <button className={className} type="button" onClick={() => onClick(mission)}>{t(label)}</button>;
+}
+
 function TaskDetail({
   mission,
   onComplete,
@@ -3284,11 +3471,10 @@ function TaskDetail({
         <TaskExecutionSummary mission={mission} t={t} />
       )}
       <div className="actionRow">
-        <button type="button" onClick={() => onEdit(mission)}>{t("editTask")}</button>
-        <button className={mission.status === "done" ? "successAction" : "secondary"} type="button" onClick={() => onComplete(mission)}>
-          {mission.status === "done" ? t("supplementCompletionNote") : t("confirmComplete")}
-        </button>
-        {mission.status !== "done" ? <button className="danger" type="button" onClick={() => onDelete(mission.id)}>{t("delete")}</button> : null}
+        {mission.source !== "koala_academy" ? <button type="button" onClick={() => onEdit(mission)}>{t("editTask")}</button> : null}
+        <MissionAction className={mission.status === "done" ? "successAction" : "secondary"} mission={mission} onClick={onComplete} t={t} />
+        {mission.source === "koala_academy" && mission.status === "todo" ? <button className="danger" type="button" onClick={() => onDelete(mission.id)}>{t("academyCancel")}</button> : null}
+        {mission.source !== "koala_academy" && mission.status !== "done" ? <button className="danger" type="button" onClick={() => onDelete(mission.id)}>{t("delete")}</button> : null}
       </div>
     </div>
   );
@@ -3296,6 +3482,7 @@ function TaskDetail({
 
 function TaskExecutionSummary({ mission, t }: { mission: Mission; t: (key: string) => string }) {
   const completion = mission.completionRecord;
+  const academyReport = mission.eventRecords?.find((entry) => entry.metadata?.event === "session.completed")?.metadata;
   const activeRun = mission.activeRun;
   const recentEvents = [...(mission.eventRecords ?? [])].slice(-5).reverse();
   const timerSnapshot = latestTimerSnapshot(mission);
@@ -3330,6 +3517,10 @@ function TaskExecutionSummary({ mission, t }: { mission: Mission; t: (key: strin
         </div>
       ) : null}
       <dl className="executionGrid">
+        {academyReport ? <>
+          <div><dt>{t("academyFirstTry")}</dt><dd>{String(academyReport.firstTryCorrect)}</dd></div>
+          <div><dt>{t("academyHints")}</dt><dd>{String(academyReport.hintCount)}</dd></div>
+        </> : null}
         <div>
           <dt>{t("status")}</dt>
           <dd>{formatMissionStatus(mission.status, t)}</dd>
@@ -3790,6 +3981,8 @@ function categoryFallbackLabel(value: string) {
 
 function formatSource(value: string | undefined, t: (key: string) => string) {
   switch (value) {
+    case "koala_academy":
+      return "Koala Academy";
     case "calendar":
       return t("calendar");
     case "import":
@@ -4299,6 +4492,19 @@ function dayLabel(code: string) {
 
 function languageAwareReview(t: (key: string) => string) {
   return `${t("photo")}, ${t("audio")}, ${t("confirm")}`;
+}
+
+function academyHeaders() {
+  const token = readWebSession()?.academyToken;
+  return token ? { Authorization: `Bearer ${token}` } : undefined;
+}
+
+function academyRequestId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

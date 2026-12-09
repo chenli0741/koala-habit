@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 config({ path: resolve(dirname(fileURLToPath(import.meta.url)), "../.env") });
 config();
@@ -402,6 +402,26 @@ export async function initDb() {
       multiplier numeric not null default 1,
       created_at timestamptz not null default now()
     );
+
+    create table if not exists academy_assignments (
+      occurrence_id text primary key references task_occurrences(id) on delete cascade,
+      external_student_id text not null,
+      settings jsonb not null,
+      assignment_id text unique,
+      session_id text unique
+    );
+
+    create table if not exists academy_webhook_events (
+      event_id text primary key,
+      external_task_id text not null,
+      assignment_id text not null,
+      session_id text not null,
+      report_id text not null,
+      first_try_correct integer not null,
+      hint_count integer not null,
+      duration_seconds integer not null,
+      received_at timestamptz not null default now()
+    );
     `)
   );
 
@@ -450,29 +470,24 @@ export async function registerParent(input: ParentInput) {
   const parentId = `parent-${slugify(input.email)}`;
   const passwordHash = input.password ? hashPassword(input.password) : null;
 
-  await pool!.query(
-    `
-      insert into families (id, name)
-      values ($1, $2)
-      on conflict (id) do update set name = excluded.name
-    `,
-    [familyId, "Koala Family"]
-  );
+  const created = await inTransaction(async (client) => {
+    const family = await client.query(
+      "insert into families (id, name) values ($1, $2) on conflict do nothing",
+      [familyId, "Koala Family"]
+    );
+    if (!family.rowCount) return false;
+    await client.query(
+      `insert into parents (id, family_id, name, email, provider, password_hash)
+       values ($1, $2, $3, $4, $5, $6)`,
+      [parentId, familyId, input.name, input.email, input.provider, passwordHash]
+    );
+    return true;
+  }).catch((error: { code?: string }) => {
+    if (error.code === "23505") return false;
+    throw error;
+  });
 
-  await pool!.query(
-    `
-      insert into parents (id, family_id, name, email, provider, password_hash)
-      values ($1, $2, $3, $4, $5, $6)
-      on conflict (email) do update
-      set name = excluded.name,
-          provider = excluded.provider,
-          password_hash = coalesce(excluded.password_hash, parents.password_hash),
-          updated_at = now()
-    `,
-    [parentId, familyId, input.name, input.email, input.provider, passwordHash]
-  );
-
-  return getFamily(familyId);
+  return created ? getFamily(familyId) : null;
 }
 
 export async function updateFamily(input: FamilyInput) {
@@ -942,7 +957,7 @@ export async function getTaskTemplatesForChild(childId: string) {
         default_scheduled_time,
         active
       from task_templates
-      where child_id = $1
+      where child_id = $1 and default_source <> 'koala_academy'
       order by active desc, title asc
     `,
     [childId]
@@ -1111,9 +1126,30 @@ export async function createMission(input: MissionInput) {
 
   const templateId = await uniqueId("task_templates", `template-${slugify(input.title)}`);
   const occurrenceId = await uniqueId("task_occurrences", slugify(input.title));
+  await inTransaction((client) => insertMission(input, templateId, occurrenceId, client));
+  return (await getMissionOccurrence(occurrenceId))!;
+}
+
+export async function inTransaction<T>(work: (client: PoolClient) => Promise<T>) {
+  assertPool();
+  const client = await pool!.connect();
+  try {
+    await client.query("begin");
+    const result = await work(client);
+    await client.query("commit");
+    return result;
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function insertMission(input: MissionInput, templateId: string, occurrenceId: string, client: PoolClient) {
   const occurrenceDate = input.occurrenceDate ?? new Date().toISOString().slice(0, 10);
 
-  await pool!.query(
+  await client.query(
     `
       insert into task_templates (
         id, child_id, icon, title, category, default_target, default_goals,
@@ -1141,7 +1177,7 @@ export async function createMission(input: MissionInput) {
     ]
   );
 
-  await pool!.query(
+  await client.query(
     `
       insert into task_occurrences (
         id, template_id, child_id, occurrence_date, title, target, scheduled_time, time_limit_minutes, target_app, source, progress, total, status
@@ -1165,7 +1201,7 @@ export async function createMission(input: MissionInput) {
     ]
   );
 
-  await pool!.query(
+  await client.query(
     `
       insert into task_plan_details (id, occurrence_id, summary, goals, attachments, notes)
       values ($1, $2, $3, $4::jsonb, $5::jsonb, $6)
@@ -1187,9 +1223,7 @@ export async function createMission(input: MissionInput) {
     metadata: { occurrenceDate, status: input.status, timeLimitMinutes: input.timeLimitMinutes },
     occurrenceId,
     title: "Task created"
-  });
-  const mission = await getMissionOccurrence(occurrenceId);
-  return mission!;
+  }, client);
 }
 
 export async function updateMission(missionId: string, input: MissionInput, updateScope: MissionUpdateScope = "single") {
@@ -1607,11 +1641,12 @@ export async function cancelMission(missionId: string) {
   return getMissionOccurrence(occurrenceId);
 }
 
-async function insertCompletionReward(
+export async function insertCompletionReward(
   occurrenceId: string,
-  options: { actualMinutes?: number; isOverdue?: boolean; rewardId: string }
+  options: { actualMinutes?: number; isOverdue?: boolean; rewardId: string },
+  db = pool! as Pool | PoolClient
 ) {
-  const result = await pool!.query(
+  const result = await db.query(
     `
       select
         occurrence.child_id,
@@ -1655,7 +1690,7 @@ async function insertCompletionReward(
     isTimed
   });
 
-  await pool!.query(
+  await db.query(
     `
       insert into reward_records (id, child_id, occurrence_id, source, reason, points, minutes)
       select $1, $2, $3, 'completion', $4, $5, $6
@@ -2252,7 +2287,7 @@ function mapChild(row: Record<string, unknown>) {
   };
 }
 
-async function insertTaskEvent(input: {
+export async function insertTaskEvent(input: {
   childId: string;
   content: string;
   eventType: TaskEventType;
@@ -2260,10 +2295,10 @@ async function insertTaskEvent(input: {
   occurrenceId: string;
   recordedAt?: string;
   title: string;
-}) {
+}, db = pool! as Pool | PoolClient) {
   assertPool();
 
-  await pool!.query(
+  await db.query(
     `
       insert into task_events (id, occurrence_id, child_id, event_type, title, content, metadata, recorded_at)
       values ($1, $2, $3, $4, $5, $6, $7::jsonb, coalesce($8::timestamptz, now()))

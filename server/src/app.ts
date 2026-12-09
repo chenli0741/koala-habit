@@ -1,7 +1,13 @@
 import { put } from "@vercel/blob";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { bodyLimit } from "hono/body-limit";
+import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
+import {
+  academyFamilySession, academySettingsSchema, academySource, cancelAcademyMission, createAcademyMission,
+  launchAcademyMission, processAcademyWebhook, requireAcademyFamily
+} from "./academy.js";
 import {
   addMissionAttachment,
   cancelMission,
@@ -43,6 +49,9 @@ const app = new Hono();
 app.use("*", cors());
 
 app.onError((error, c) => {
+  if (error instanceof HTTPException) {
+    return c.json({ error: error.message }, error.status);
+  }
   if (error instanceof z.ZodError) {
     return c.json(
       {
@@ -283,7 +292,7 @@ const createMissionSchema = z.object({
   energy: z.number().int().default(10),
   progress: z.number().int().min(0).default(0),
   scheduledTime: z.string().optional(),
-  source: z.string().min(1).default("parent"),
+  source: z.string().min(1).refine((source) => source !== academySource).default("parent"),
   timeLimitMinutes: z.number().int().min(1).optional(),
   total: z.number().int().min(1).default(1),
   tone: z.string().min(1).default("#3F7D58"),
@@ -304,7 +313,7 @@ const taskTemplateSchema = z.object({
   rewardMinutes: z.number().int().default(10),
   energy: z.number().int().default(10),
   scheduledTime: z.string().optional(),
-  source: z.string().min(1).default("parent"),
+  source: z.string().min(1).refine((source) => source !== academySource).default("parent"),
   timeLimitMinutes: z.number().int().min(1).optional(),
   total: z.number().int().min(1).default(1),
   tone: z.string().min(1).default("#3F7D58")
@@ -376,6 +385,40 @@ const resumeTaskRunSchema = z.object({
 });
 
 app.get("/health", (c) => c.json({ ok: true, db: dbEnabled, service: "koala-habit-server" }));
+
+app.post("/webhooks/koala-academy", bodyLimit({ maxSize: 16 * 1024 }), async (c) =>
+  c.json(await processAcademyWebhook(c.req.raw))
+);
+
+app.post("/academy/missions", async (c) => {
+  const familyId = requireAcademyFamily(c.req.header("authorization"));
+  const { requestId, academy, ...mission } = createMissionSchema.extend({
+    requestId: z.uuid(),
+    academy: academySettingsSchema
+  }).parse(await c.req.json());
+  return c.json(await createAcademyMission(familyId, requestId, mission, academy), 201);
+});
+
+app.post("/academy/missions/:id/launch", async (c) => {
+  const familyId = requireAcademyFamily(c.req.header("authorization"));
+  c.header("Cache-Control", "no-store");
+  return c.json(await launchAcademyMission(familyId, c.req.param("id")));
+});
+
+app.post("/academy/missions/:id/cancel", async (c) => {
+  const familyId = requireAcademyFamily(c.req.header("authorization"));
+  await cancelAcademyMission(familyId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+app.use("/families/demo/*", async (c, next) => {
+  const path = c.req.path;
+  if (["POST", "PATCH", "DELETE"].includes(c.req.method) &&
+      /^\/families\/demo\/(?:missions\/academy-|templates\/template-academy-)[\da-f-]{36}(?:\/|$)/i.test(path)) {
+    return c.json({ error: "Koala Academy manages completion for this task." }, 409);
+  }
+  await next();
+});
 
 app.post("/uploads", async (c) => {
   const formData = await c.req.formData();
@@ -496,6 +539,7 @@ app.post("/auth/register/parent", async (c) => {
       password: payload.password,
       provider: "password"
     });
+    if (!dbFamily) return c.json({ error: "An account already exists for this email. Sign in instead." }, 409);
 
     return c.json(
       {
@@ -503,7 +547,8 @@ app.post("/auth/register/parent", async (c) => {
           token: "demo-parent-password-session",
           role: "parent",
           provider: "password",
-          familyId: dbFamily?.id
+          familyId: dbFamily.id,
+          academyToken: academyFamilySession(dbFamily.id)
         },
         family: dbFamily
       },
@@ -556,7 +601,8 @@ app.post("/auth/login/parent", async (c) => {
         token: "demo-parent-password-session",
         role: "parent",
         provider: "password",
-        familyId: dbFamily.id
+        familyId: dbFamily.id,
+        academyToken: academyFamilySession(dbFamily.id)
       },
       family: dbFamily
     });

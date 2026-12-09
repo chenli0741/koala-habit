@@ -13,6 +13,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate {
 
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = self
+        view.uiDelegate = self
         view.allowsBackForwardNavigationGestures = true
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -92,6 +93,95 @@ extension WebViewController: WKScriptMessageHandler {
 
         if action == "reload" {
             loadApp()
+        }
+    }
+}
+
+extension WebViewController: WKUIDelegate {
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        guard navigationAction.targetFrame == nil,
+              let url = navigationAction.request.url,
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https"
+        else {
+            return nil
+        }
+
+        let browser = InAppBrowserViewController(url: url)
+        let navigation = UINavigationController(rootViewController: browser)
+        navigation.modalPresentationStyle = .fullScreen
+        present(navigation, animated: true)
+        return nil
+    }
+}
+
+final class InAppBrowserViewController: UIViewController, WKNavigationDelegate {
+    private let startURL: URL
+    private let webView = WKWebView(frame: .zero)
+    private let progressView = UIProgressView(progressViewStyle: .bar)
+    private var progressObservation: NSKeyValueObservation?
+
+    init(url: URL) {
+        startURL = url
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "KoalaAcademy"
+        view.backgroundColor = .systemBackground
+
+        navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(close))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .refresh, target: self, action: #selector(reload))
+
+        webView.navigationDelegate = self
+        webView.allowsBackForwardNavigationGestures = true
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        progressView.translatesAutoresizingMaskIntoConstraints = false
+
+        view.addSubview(webView)
+        view.addSubview(progressView)
+
+        NSLayoutConstraint.activate([
+            progressView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            progressView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            progressView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+
+            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+
+        progressObservation = webView.observe(\.estimatedProgress, options: [.new]) { [weak self] webView, _ in
+            let progress = Float(webView.estimatedProgress)
+            self?.progressView.progress = progress
+            self?.progressView.isHidden = progress >= 1
+        }
+
+        webView.load(URLRequest(url: startURL))
+    }
+
+    @objc private func close() {
+        dismiss(animated: true)
+    }
+
+    @objc private func reload() {
+        webView.reload()
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let title = webView.title, !title.isEmpty {
+            self.title = title
         }
     }
 }
