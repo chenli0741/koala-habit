@@ -1000,7 +1000,10 @@ export function KoalaWorld({
             onLaunchMission={onLaunchMission}
             onOpenReading={() => {
               setMenuOpen(false);
-              window.open(READING_URL, "_blank");
+              const url = new URL(READING_URL);
+              url.searchParams.set("focus", "1");
+              url.searchParams.set("returnTo", window.location.href);
+              window.open(url.toString(), "_blank");
             }}
             onOpenTask={(missionId) => openTaskPanel(missionId)}
             onOpenTasks={() => openTaskPanel(null)}
