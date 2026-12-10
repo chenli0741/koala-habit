@@ -3571,7 +3571,7 @@ p {
   width: 86px;
   height: 120px;
   transform-origin: bottom center;
-  filter: drop-shadow(0 10px 8px rgba(32, 53, 43, 0.22));
+  filter: none;
 }
 
 .kw-sprite {
@@ -3674,33 +3674,36 @@ p {
   height: 8px;
   border-radius: 50%;
   background: rgba(246, 241, 225, 0.92);
-  animation: kw-dust-puff 0.52s ease-out infinite;
+  animation: kw-dust-puff 0.42s ease-out infinite;
 }
 
 .kw-dust i:nth-child(1) {
-  left: 6px;
-  --dx: -10px;
+  left: 10px;
+  --dx: -9px;
 }
 
 .kw-dust i:nth-child(2) {
-  left: 24px;
-  animation-delay: 0.12s;
-  --dx: 4px;
-}
-
-.kw-dust i:nth-child(3) {
-  left: 42px;
-  animation-delay: 0.24s;
-  --dx: 12px;
+  left: 34px;
+  animation-delay: 0.21s;
+  --dx: 9px;
 }
 
 .kw-playerShadow {
-  width: 46px;
-  height: 12px;
-  margin-top: -4px;
-  border-radius: 50%;
-  background: rgba(32, 53, 43, 0.24);
-  filter: blur(1.5px);
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  z-index: 1;
+  width: clamp(36px, 4vw, 52px);
+  transform: translateX(-50%);
+  opacity: 0.5;
+  pointer-events: none;
+  animation: kw-shadow-idle 2.6s ease-in-out infinite;
+}
+
+.kw-playerShadow img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 @keyframes kw-sprite-breathe {
@@ -5004,27 +5007,42 @@ p {
 }
 
 .kw-worldStage {
+  position: relative;
   flex: 1;
   min-height: 0;
-  display: grid;
-  place-items: center;
-  padding: 10px 16px 16px;
+  overflow: hidden;
   background:
     radial-gradient(circle at 50% 40%, rgba(255, 250, 236, 0.8), rgba(226, 214, 188, 0) 60%),
     linear-gradient(180deg, #e9dfcc, #d8cbb1);
 }
 
+.kw-worldViewport {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 18px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+}
+
+.kw-worldViewport::-webkit-scrollbar {
+  display: none;
+}
+
 .kw-worldMap {
   position: relative;
-  width: min(100%, calc((100dvh - 118px) * 1.7777));
+  width: 1344px;
   aspect-ratio: 1344 / 756;
+  margin: 0 auto;
   overflow: hidden;
   border: 4px solid rgba(255, 254, 250, 0.7);
   border-radius: 22px;
   background: #efe7d6;
   box-shadow: 0 26px 60px rgba(60, 48, 28, 0.28), inset 0 0 0 1px rgba(120, 98, 60, 0.16);
-  cursor: crosshair;
-  touch-action: none;
+  cursor: grab;
+  touch-action: pan-x pan-y;
   user-select: none;
 }
 
@@ -5150,21 +5168,6 @@ p {
   cursor: pointer;
 }
 
-.kw-entryRing {
-  position: absolute;
-  inset: 0;
-  border: 3px solid rgba(255, 238, 170, 0.9);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 240, 170, 0.35), rgba(245, 200, 76, 0.05) 62%, rgba(245, 200, 76, 0) 70%);
-  box-shadow: 0 0 18px rgba(245, 200, 76, 0.55), inset 0 0 18px rgba(255, 245, 200, 0.55);
-  animation: kw-entry-pulse 2.2s ease-in-out infinite;
-}
-
-.kw-entry.near .kw-entryRing {
-  border-color: #fff8d6;
-  box-shadow: 0 0 30px rgba(255, 222, 110, 0.95), inset 0 0 24px rgba(255, 245, 200, 0.8);
-}
-
 .kw-entryBubble {
   position: absolute;
   left: calc(100% + 2px);
@@ -5244,10 +5247,29 @@ p {
 }
 
 .kw-npc > img {
+  position: relative;
+  z-index: 1;
   display: block;
   height: 100%;
   width: auto;
-  filter: drop-shadow(0 6px 6px rgba(32, 53, 43, 0.25));
+  filter: none;
+}
+
+.kw-npcShadow {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  z-index: 0;
+  width: calc(var(--npc-height) * 0.72);
+  transform: translateX(-50%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.kw-npcShadow img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .kw-npc.idle > img {
@@ -5259,7 +5281,7 @@ p {
 }
 
 .kw-npc.patrol > img {
-  animation: kw-char-walk 0.4s ease-in-out infinite;
+  animation: kw-char-walk 0.42s ease-in-out infinite;
 }
 
 .kw-npcBubble {
@@ -5286,12 +5308,13 @@ p {
 }
 
 .kw-player {
-  transition: left 0.08s linear, top 0.08s linear;
+  transition: none;
 }
 
 .kw-playerSprite {
   width: auto;
   height: clamp(44px, 5.4vw, 78px);
+  transform-origin: bottom center;
   animation: kw-char-idle 2.6s ease-in-out infinite;
 }
 
@@ -5299,16 +5322,24 @@ p {
   height: clamp(102px, 12vw, 132px);
 }
 
+.kw-roomStage .kw-playerShadow {
+  width: clamp(64px, 7.4vw, 88px);
+}
+
 .kw-playerSprite img {
   display: block;
   height: 100%;
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 8px 7px rgba(32, 53, 43, 0.24));
+  filter: none;
 }
 
 .kw-player.walking .kw-playerSprite {
-  animation: kw-char-walk 0.34s ease-in-out infinite;
+  animation: kw-char-walk 0.42s ease-in-out infinite;
+}
+
+.kw-player.walking .kw-playerShadow {
+  animation: kw-shadow-step 0.42s ease-in-out infinite;
 }
 
 .kw-player.sitting .kw-playerSprite {
@@ -5401,36 +5432,25 @@ p {
   transform: translateY(-1px);
 }
 
-.kw-worldMap .kw-hint {
-  left: 12px;
-  top: 12px;
+.kw-worldStage > .kw-hint {
+  position: absolute;
+  left: 16px;
+  top: 14px;
   bottom: auto;
-  z-index: 320;
+  z-index: 340;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  max-width: min(320px, 62%);
+  max-width: min(340px, 68vw);
   padding: 7px 12px;
   transform: none;
   font-size: 11px;
   white-space: normal;
 }
 
-.kw-worldMap .kw-hint span + span::before {
+.kw-worldStage > .kw-hint span + span::before {
   content: "";
   margin: 0;
-}
-
-@keyframes kw-entry-pulse {
-  0%,
-  100% {
-    transform: scale(0.92);
-    opacity: 0.75;
-  }
-  50% {
-    transform: scale(1.08);
-    opacity: 1;
-  }
 }
 
 @keyframes kw-social-pulse {
@@ -5464,6 +5484,38 @@ p {
   }
 }
 
+@keyframes kw-shadow-idle {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translateX(-50%) scale(1, 1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: translateX(-50%) scale(0.97, 0.94);
+  }
+}
+
+@keyframes kw-shadow-step {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translateX(-50%) scale(1, 1);
+  }
+  25% {
+    opacity: 0.32;
+    transform: translateX(-50%) scale(0.9, 0.78);
+  }
+  50% {
+    opacity: 0.5;
+    transform: translateX(-50%) scale(1, 1);
+  }
+  75% {
+    opacity: 0.32;
+    transform: translateX(-50%) scale(0.9, 0.78);
+  }
+}
+
 @keyframes kw-char-idle {
   0%,
   100% {
@@ -5477,10 +5529,16 @@ p {
 @keyframes kw-char-walk {
   0%,
   100% {
-    transform: translateY(0) rotate(-1.6deg);
+    transform: translateY(0) rotate(-2.4deg) scale(1, 0.985);
+  }
+  25% {
+    transform: translateY(-3px) rotate(0.8deg) scale(1, 1.012);
   }
   50% {
-    transform: translateY(-2px) rotate(1.6deg);
+    transform: translateY(0) rotate(2.4deg) scale(1, 0.985);
+  }
+  75% {
+    transform: translateY(-3px) rotate(-0.8deg) scale(1, 1.012);
   }
 }
 
@@ -5525,13 +5583,88 @@ p {
   }
 }
 
+.kw-mathRoom {
+  background: #d9cdb8;
+}
+
+.kw-mathBackdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.kw-mathProp {
+  position: absolute;
+  height: var(--math-prop-h);
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.kw-mathProp .kw-mathPropImg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+.kw-mathPropShadow {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  z-index: 0;
+  width: calc(var(--math-prop-h) * 0.78);
+  transform: translateX(-50%);
+  opacity: 0.42;
+}
+
+.kw-mathPropShadow img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kw-mathDesk {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.kw-mathDesk:hover .kw-mathPropImg {
+  filter: brightness(1.07);
+}
+
+.kw-mathDesk:focus-visible {
+  outline: none;
+}
+
+.kw-mathDesk:focus-visible .kw-mathPropImg {
+  filter: brightness(1.12) drop-shadow(0 0 6px rgba(245, 200, 76, 0.9));
+}
+
+.kw-mathRoom .kw-board {
+  left: 24%;
+  top: 31.5%;
+  z-index: 90;
+  width: clamp(126px, 14vw, 190px);
+}
+
 @media (max-width: 900px) {
   .kw-worldStage {
     padding: 8px;
   }
 
+  .kw-worldViewport {
+    padding: 10px;
+  }
+
   .kw-worldMap {
-    width: min(100%, calc((100dvh - 180px) * 1.7777));
+    width: 1344px;
     border-width: 3px;
     border-radius: 16px;
   }
@@ -5554,7 +5687,7 @@ p {
     bottom: 58px;
   }
 
-  .kw-worldMap .kw-hint {
+  .kw-worldStage > .kw-hint {
     display: none;
   }
 }
@@ -5564,8 +5697,586 @@ p {
   .kw-npc > img,
   .kw-npcBubble,
   .kw-playerSprite,
-  .kw-entryRing,
   .kw-socialDot {
     animation: none !important;
   }
+}
+
+/* --- Full-screen HUD, full-bleed scenes, profile sheet, tasks overlay --- */
+
+.kw-shell {
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.kw-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+  padding: 14px 18px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.kw-header > * {
+  pointer-events: auto;
+}
+
+.kw-profile {
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 16px 6px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 999px;
+  background: rgba(255, 254, 250, 0.88);
+  box-shadow: 0 12px 30px rgba(32, 53, 43, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+.kw-avatarButton {
+  display: inline-flex;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.kw-avatarButton:focus-visible {
+  outline: 3px solid #f5c84c;
+  outline-offset: 2px;
+}
+
+.kw-profileText {
+  max-width: min(360px, 42vw);
+}
+
+.kw-profileText h1 {
+  font-size: 22px;
+}
+
+.kw-stats {
+  flex: none;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 16px;
+  background: rgba(255, 254, 250, 0.86);
+  box-shadow: 0 12px 30px rgba(32, 53, 43, 0.16);
+  backdrop-filter: blur(14px);
+}
+
+.kw-stats div {
+  border-color: rgba(190, 210, 180, 0.72);
+  background: rgba(237, 246, 232, 0.94);
+}
+
+.kw-worldStage {
+  flex: 1;
+  background: #d8cbb1;
+}
+
+.kw-worldViewport {
+  padding: 0;
+  cursor: grab;
+}
+
+.kw-worldMap {
+  width: max(100vw, calc(100vh * 1.7777));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.kw-roomStage {
+  min-height: 100vh;
+}
+
+.kw-mathScene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1344px;
+  height: 756px;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--math-scale, 1));
+  transform-origin: center;
+}
+
+.kw-mathRoom .kw-board {
+  width: 14%;
+  max-width: 210px;
+}
+
+.kw-worldStage > .kw-hint {
+  left: 50%;
+  top: auto;
+  bottom: 72px;
+  z-index: 340;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px 14px;
+  max-width: min(620px, 82vw);
+  padding: 7px 14px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.kw-worldStage > .kw-hint span + span::before {
+  content: "·";
+  margin-right: 8px;
+  opacity: 0.55;
+}
+
+.kw-profileOverlay {
+  z-index: 1400;
+}
+
+.kw-profileDialog {
+  width: min(460px, 100%);
+  padding: 18px;
+  border-radius: 20px;
+}
+
+.kw-profileDialogIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kw-profileDialogFamily {
+  display: block;
+  color: #728076;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.kw-profileDialogIdentity h2 {
+  margin: 2px 0;
+  font-size: 24px;
+  line-height: 1.05;
+}
+
+.kw-profileDialogIdentity p {
+  margin: 0;
+  color: #6a776c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kw-profileDialogStats {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.kw-profileDialogStats > div {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #dfe9d8;
+  border-radius: 14px;
+  background: #edf6e8;
+  text-align: center;
+}
+
+.kw-profileDialogStats span {
+  display: block;
+  color: #6a776c;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.kw-profileDialogStats strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.kw-profileDialogActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kw-profileDialogActions .kw-primaryButton,
+.kw-profileDialogActions .kw-ghostButton {
+  min-height: 42px;
+}
+
+.kw-profileLogout {
+  border-color: #e6c9c2;
+  color: #a23b2a;
+}
+
+.kw-tasksOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px clamp(14px, 3vw, 34px);
+  overflow: auto;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 48%),
+    linear-gradient(180deg, #f7f0e3, #e9dfcc);
+  color: #20352b;
+}
+
+.kw-tasksHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.kw-tasksIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kw-tasksIdentity > div > span {
+  display: block;
+  color: #728076;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.kw-tasksIdentity h2 {
+  margin: 2px 0;
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.1;
+}
+
+.kw-tasksIdentity p {
+  margin: 0;
+  color: #6a776c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kw-taskFilters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kw-taskFilters button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid #ded3c1;
+  border-radius: 999px;
+  background: rgba(255, 254, 250, 0.82);
+  color: #20352b;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.kw-taskFilters button.active {
+  border-color: #e0a92a;
+  background: #f5c84c;
+  color: #302712;
+}
+
+.kw-tasksBody {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.kw-tasksList {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 6px 14px 0;
+  overflow: auto;
+}
+
+.kw-taskCard {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #ded3c1;
+  border-radius: 16px;
+  background: rgba(255, 254, 250, 0.9);
+  color: #20352b;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(60, 48, 28, 0.06);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.kw-taskCard:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(60, 48, 28, 0.12);
+}
+
+.kw-taskCard.selected {
+  border-color: #e0a92a;
+  box-shadow: 0 0 0 2px rgba(245, 200, 76, 0.5), 0 10px 22px rgba(60, 48, 28, 0.12);
+}
+
+.kw-taskCardTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6a776c;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.kw-taskCardTop > span:last-child {
+  margin-left: auto;
+}
+
+.kw-taskStatusDot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9aa89c;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8);
+}
+
+.kw-taskStatusDot.todo {
+  background: #e0a92a;
+}
+
+.kw-taskStatusDot.in_progress {
+  background: #4b98bd;
+}
+
+.kw-taskStatusDot.done {
+  background: #5ca36b;
+}
+
+.kw-taskStatusDot.cancelled,
+.kw-taskStatusDot.expired {
+  background: #b7a99a;
+}
+
+.kw-taskCard strong {
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.kw-taskCard small {
+  color: #6a776c;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.kw-taskCardMeta {
+  color: #7b877e;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.kw-taskDetail {
+  min-height: 0;
+  padding: 18px;
+  border: 1px solid #ded3c1;
+  border-radius: 20px;
+  background: rgba(255, 254, 250, 0.92);
+  box-shadow: 0 16px 34px rgba(60, 48, 28, 0.12);
+  overflow: auto;
+}
+
+.kw-taskDetailHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.kw-taskDetailHead > div > span {
+  color: #728076;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kw-taskDetailHead h3 {
+  margin: 2px 0 0;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.12;
+}
+
+.kw-taskTarget {
+  margin: 12px 0;
+  color: #4e5d52;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kw-taskFacts {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.kw-taskFacts > div {
+  flex: 1;
+  padding: 9px 11px;
+  border: 1px solid #e7dfcf;
+  border-radius: 12px;
+  background: #f8f3e8;
+}
+
+.kw-taskFacts dt {
+  color: #7b877e;
+  font-size: 10px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.kw-taskFacts dd {
+  margin: 3px 0 0;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.kw-taskActionBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #ece4d5;
+}
+
+.kw-taskActionBox p {
+  margin: 0;
+  color: #6a776c;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.kw-taskActionBox label {
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.kw-taskActionBox textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ded3c1;
+  border-radius: 12px;
+  background: #fffefa;
+  color: #20352b;
+  font: inherit;
+  resize: vertical;
+}
+
+.kw-taskActionBox .kw-primaryButton {
+  align-self: flex-start;
+}
+
+.kw-taskDoneNote,
+.kw-taskEmpty {
+  color: #7b877e;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .kw-header {
+    padding: 10px 12px;
+  }
+
+  .kw-profile {
+    padding: 5px 12px 5px 6px;
+  }
+
+  .kw-profileText span,
+  .kw-profileText p {
+    display: none;
+  }
+
+  .kw-profileText h1 {
+    font-size: 17px;
+  }
+
+  .kw-stats {
+    padding: 5px;
+  }
+
+  .kw-stats div {
+    min-width: 62px;
+    padding: 6px 9px;
+  }
+
+  .kw-stats strong {
+    font-size: 16px;
+  }
+
+  .kw-worldMap {
+    width: max(100vw, calc(100vh * 1.7777));
+  }
+
+  .kw-worldStage > .kw-hint {
+    display: none;
+  }
+
+  .kw-tasksBody {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(180px, 42vh) minmax(260px, 1fr);
+  }
+
+  .kw-tasksHeader {
+    align-items: flex-start;
+  }
+
+  .kw-tasksIdentity h2 {
+    font-size: 20px;
+  }
+
+  .kw-taskFacts {
+    flex-wrap: wrap;
+  }
+}
+
+.kw-taskActionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kw-taskStart {
+  flex: none;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #f5c84c;
+  color: #302712;
+  font-size: 12px;
+  font-weight: 950;
+  box-shadow: 0 2px 0 #d7a72c;
+  white-space: nowrap;
 }

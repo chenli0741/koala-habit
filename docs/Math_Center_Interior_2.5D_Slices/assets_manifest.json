@@ -1,0 +1,374 @@
+{
+  "scene": "Math Learning Center Interior (2.5D Isometric)",
+  "version": "1.0-shadow-separated",
+  "layers": {
+    "01_interior_scenes": [
+      "01_interior_scenes/math_interior_empty_floor.png",
+      "01_interior_scenes/math_interior_reference_full.png"
+    ],
+    "02_props_transparent": [
+      {
+        "file": "02_props_transparent/prop_01_cube_display_shelf.png",
+        "width": 351,
+        "height": 330,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_02_wooden_abacus.png",
+        "width": 213,
+        "height": 234,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_03_tangram_table.png",
+        "width": 291,
+        "height": 205,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_04_pedestal_yellow_sphere.png",
+        "width": 158,
+        "height": 160,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_05_pedestal_red_sphere.png",
+        "width": 158,
+        "height": 160,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_06_pedestal_gold_cone.png",
+        "width": 159,
+        "height": 171,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_07_pedestal_purple_icosahedron.png",
+        "width": 158,
+        "height": 174,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_08_pedestal_pink_polyhedron.png",
+        "width": 158,
+        "height": 166,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_09_cube_blocks_cluster.png",
+        "width": 313,
+        "height": 293,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_10_study_desk_stool.png",
+        "width": 235,
+        "height": 198,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_11_low_bookshelf.png",
+        "width": 207,
+        "height": 213,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_12_potted_plant.png",
+        "width": 165,
+        "height": 201,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      }
+    ],
+    "03_npcs_transparent": {
+      "math_teacher": [
+        {
+          "file": "03_npcs_transparent/math_teacher/math_teacher_front_left_idle.png",
+          "state": "front_left_idle",
+          "width": 87,
+          "height": 174,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/math_teacher/math_teacher_front_left_walk.png",
+          "state": "front_left_walk",
+          "width": 75,
+          "height": 173,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/math_teacher/math_teacher_front_right_idle.png",
+          "state": "front_right_idle",
+          "width": 85,
+          "height": 174,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/math_teacher/math_teacher_front_right_walk.png",
+          "state": "front_right_walk",
+          "width": 76,
+          "height": 171,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/math_teacher/math_teacher_back_left_idle.png",
+          "state": "back_left_idle",
+          "width": 72,
+          "height": 172,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/math_teacher/math_teacher_back_left_walk.png",
+          "state": "back_left_walk",
+          "width": 81,
+          "height": 171,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/math_teacher/math_teacher_back_right_idle.png",
+          "state": "back_right_idle",
+          "width": 71,
+          "height": 172,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/math_teacher/math_teacher_back_right_walk.png",
+          "state": "back_right_walk",
+          "width": 86,
+          "height": 170,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "boy_student": [
+        {
+          "file": "03_npcs_transparent/boy_student/boy_student_front_left_idle.png",
+          "state": "front_left_idle",
+          "width": 51,
+          "height": 138,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/boy_student/boy_student_front_left_walk.png",
+          "state": "front_left_walk",
+          "width": 69,
+          "height": 136,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/boy_student/boy_student_front_right_idle.png",
+          "state": "front_right_idle",
+          "width": 51,
+          "height": 138,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/boy_student/boy_student_front_right_walk.png",
+          "state": "front_right_walk",
+          "width": 70,
+          "height": 136,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/boy_student/boy_student_back_left_idle.png",
+          "state": "back_left_idle",
+          "width": 52,
+          "height": 137,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/boy_student/boy_student_back_left_walk.png",
+          "state": "back_left_walk",
+          "width": 65,
+          "height": 138,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/boy_student/boy_student_back_right_idle.png",
+          "state": "back_right_idle",
+          "width": 51,
+          "height": 137,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/boy_student/boy_student_back_right_walk.png",
+          "state": "back_right_walk",
+          "width": 67,
+          "height": 134,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "girl_student": [
+        {
+          "file": "03_npcs_transparent/girl_student/girl_student_front_left_idle.png",
+          "state": "front_left_idle",
+          "width": 62,
+          "height": 138,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/girl_student/girl_student_front_left_walk.png",
+          "state": "front_left_walk",
+          "width": 69,
+          "height": 138,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/girl_student/girl_student_front_right_idle.png",
+          "state": "front_right_idle",
+          "width": 60,
+          "height": 140,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/girl_student/girl_student_front_right_walk.png",
+          "state": "front_right_walk",
+          "width": 69,
+          "height": 138,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/girl_student/girl_student_back_left_idle.png",
+          "state": "back_left_idle",
+          "width": 61,
+          "height": 137,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/girl_student/girl_student_back_left_walk.png",
+          "state": "back_left_walk",
+          "width": 65,
+          "height": 138,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/girl_student/girl_student_back_right_idle.png",
+          "state": "back_right_idle",
+          "width": 60,
+          "height": 137,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "file": "03_npcs_transparent/girl_student/girl_student_back_right_walk.png",
+          "state": "back_right_walk",
+          "width": 67,
+          "height": 134,
+          "anchor": [
+            0.5,
+            1.0
+          ]
+        }
+      ]
+    },
+    "04_shadows_transparent": [
+      "04_shadows_transparent/shadow_character_sm.png",
+      "04_shadows_transparent/shadow_character_md.png",
+      "04_shadows_transparent/shadow_prop_md.png",
+      "04_shadows_transparent/shadow_prop_lg.png"
+    ]
+  }
+}

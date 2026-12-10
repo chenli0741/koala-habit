@@ -1528,15 +1528,8 @@ export default function Page() {
           onLanguage={setLanguage}
           onLogout={logout}
           onModeChange={switchAppMode}
-          onOpenTasks={() => setChildView("tasks")}
-          onOpenTask={(missionId) => {
-            const mission = missions.find((item) => item.id === missionId);
-            if (mission) {
-              setCalendarAnchorDate(missionDateKey(mission));
-            }
-            setSelectedMissionId(missionId);
-            setChildView("tasks");
-          }}
+          onCompleteMission={(missionId, note) => completeTask(missionId, note)}
+          onLaunchMission={(missionId) => startAcademyPractice(missionId)}
         />
       );
     }

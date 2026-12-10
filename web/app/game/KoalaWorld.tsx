@@ -113,7 +113,9 @@ const ROOM_MOTES = Array.from({ length: 9 }, (_, index) => ({
 }));
 
 const CAMPUS_ROOT = "/koala-academy";
-const CAMPUS_MAP = `${CAMPUS_ROOT}/campus-map.png`;
+const CAMPUS_MAP = `${CAMPUS_ROOT}/campus-main-scene.png`;
+const SHADOW_SM = `${CAMPUS_ROOT}/shadows/shadow_character_sm.png`;
+const SHADOW_MD = `${CAMPUS_ROOT}/shadows/shadow_character_md.png`;
 const charSrc = (index: number) => `${CAMPUS_ROOT}/campus-characters/campus_char_${String(index).padStart(2, "0")}.png`;
 
 type Facing = "sw" | "se" | "nw" | "ne";
@@ -124,37 +126,38 @@ const WALK_FRAMES: Record<Facing, number> = { ne: 12, nw: 11, se: 10, sw: 9 };
 const EMOTE_FRAMES: Record<Emote, number> = { greet: 15, read: 13, sit: 14, talk: 16 };
 
 const WALK_ZONES: WalkZone[] = [
-  { x1: 32, x2: 59, y1: 42, y2: 67 },
-  { x1: 17, x2: 35, y1: 34, y2: 52 },
-  { x1: 26, x2: 36, y1: 43, y2: 60 },
-  { x1: 57, x2: 72, y1: 32, y2: 48 },
-  { x1: 74, x2: 87, y1: 33, y2: 44 },
-  { x1: 58, x2: 75, y1: 58, y2: 83 },
-  { x1: 29, x2: 44, y1: 58, y2: 82 },
-  { x1: 14, x2: 32, y1: 68, y2: 85 },
-  { x1: 40, x2: 60, y1: 59, y2: 80 },
-  { x1: 61, x2: 84, y1: 66, y2: 85 }
+  { x1: 34, x2: 66, y1: 36, y2: 68 },
+  { x1: 39, x2: 51, y1: 8, y2: 40 },
+  { x1: 39, x2: 51, y1: 64, y2: 96 },
+  { x1: 3, x2: 39, y1: 39, y2: 52 },
+  { x1: 61, x2: 97, y1: 39, y2: 52 },
+  { x1: 19, x2: 40, y1: 30, y2: 43 },
+  { x1: 60, x2: 83, y1: 30, y2: 43 },
+  { x1: 26, x2: 43, y1: 68, y2: 90 },
+  { x1: 65, x2: 84, y1: 67, y2: 90 },
+  { x1: 29, x2: 72, y1: 76, y2: 94 },
+  { x1: 59, x2: 72, y1: 20, y2: 42 }
 ];
 
 const ENTRANCES: Array<{ subject: SubjectId; x: number; y: number }> = [
-  { subject: "math", x: 34.2, y: 38.5 },
-  { subject: "english", x: 70, y: 38.5 },
-  { subject: "chinese", x: 34.2, y: 76.5 },
-  { subject: "science", x: 70, y: 77.5 }
+  { subject: "math", x: 31.5, y: 38.5 },
+  { subject: "english", x: 74, y: 39 },
+  { subject: "chinese", x: 34, y: 81 },
+  { subject: "science", x: 74.5, y: 79 }
 ];
 
 const BUILDING_ANCHORS: Record<SubjectId, WalkerPoint> = {
-  chinese: { x: 27, y: 58 },
-  english: { x: 70, y: 21 },
-  math: { x: 30, y: 22 },
-  science: { x: 71, y: 58 }
+  chinese: { x: 14, y: 60 },
+  english: { x: 79, y: 14 },
+  math: { x: 20, y: 18 },
+  science: { x: 84, y: 62 }
 };
 
 const BUILDING_HOTSPOTS: Record<SubjectId, { height: number; left: number; top: number; width: number }> = {
-  chinese: { height: 34, left: 4, top: 50, width: 40 },
-  english: { height: 33, left: 57, top: 7, width: 30 },
-  math: { height: 38, left: 8, top: 7, width: 35 },
-  science: { height: 34, left: 59, top: 49, width: 32 }
+  chinese: { height: 42, left: 3, top: 50, width: 35 },
+  english: { height: 39, left: 66, top: 3, width: 28 },
+  math: { height: 37, left: 5, top: 6, width: 31 },
+  science: { height: 42, left: 69, top: 49, width: 27 }
 };
 
 type SocialPoint = {
@@ -176,8 +179,8 @@ const SOCIAL_POINTS: SocialPoint[] = [
     labelZh: "知识喷泉",
     textEn: "A good place to meet friends and chat.",
     textZh: "适合和朋友见面聊天的广场中心。",
-    x: 51.3,
-    y: 50.3
+    x: 50,
+    y: 49
   },
   {
     emote: "sit",
@@ -186,8 +189,8 @@ const SOCIAL_POINTS: SocialPoint[] = [
     labelZh: "花园长椅",
     textEn: "Sit down, breathe, and watch the fountain.",
     textZh: "坐下来休息，看看喷泉。",
-    x: 45,
-    y: 60.5
+    x: 44,
+    y: 55
   },
   {
     emote: "sit",
@@ -196,8 +199,8 @@ const SOCIAL_POINTS: SocialPoint[] = [
     labelZh: "向阳长椅",
     textEn: "A quiet spot for a short break.",
     textZh: "安静的角落，可以短暂休息。",
-    x: 57,
-    y: 61
+    x: 63.5,
+    y: 49
   },
   {
     emote: "read",
@@ -206,8 +209,8 @@ const SOCIAL_POINTS: SocialPoint[] = [
     labelZh: "石桥竹林",
     textEn: "Read quietly beside the koi pond.",
     textZh: "在锦鲤池边安静看书。",
-    x: 23,
-    y: 81
+    x: 15,
+    y: 83
   },
   {
     emote: "talk",
@@ -216,8 +219,8 @@ const SOCIAL_POINTS: SocialPoint[] = [
     labelZh: "英语角咖啡座",
     textEn: "Practice English with a friend over a drink.",
     textZh: "和朋友喝点东西，顺便练练英文。",
-    x: 84,
-    y: 37
+    x: 65,
+    y: 27
   },
   {
     emote: "talk",
@@ -226,8 +229,8 @@ const SOCIAL_POINTS: SocialPoint[] = [
     labelZh: "校车站",
     textEn: "Wait for the bus and greet classmates.",
     textZh: "等校车的时候和同学打招呼。",
-    x: 57.3,
-    y: 33
+    x: 89,
+    y: 46
   },
   {
     emote: "talk",
@@ -236,8 +239,8 @@ const SOCIAL_POINTS: SocialPoint[] = [
     labelZh: "机器人展示区",
     textEn: "Watch the robot demo and share ideas.",
     textZh: "看看机器人演示，交流新点子。",
-    x: 61,
-    y: 75.4
+    x: 65.5,
+    y: 76.5
   },
   {
     emote: "read",
@@ -246,8 +249,8 @@ const SOCIAL_POINTS: SocialPoint[] = [
     labelZh: "天文观测台",
     textEn: "Look up at the sky and think about stars.",
     textZh: "抬头看看星空，思考宇宙的奥秘。",
-    x: 77.5,
-    y: 84
+    x: 80,
+    y: 83
   }
 ];
 
@@ -264,13 +267,87 @@ type CampusNpc = {
 };
 
 const CAMPUS_NPCS: CampusNpc[] = [
-  { bubble: 33, bubbleSide: "right", height: 64, id: "chat-pair", src: 27, x: 45.5, y: 45 },
-  { bubble: 35, bubbleSide: "left", height: 60, id: "greeter", src: 8, x: 76.5, y: 41 },
-  { bubble: 34, bubbleSide: "right", height: 58, id: "teacher", src: 21, x: 32, y: 45 },
-  { height: 58, id: "sitter", kind: "idle", src: 30, x: 28.5, y: 73 },
-  { height: 56, id: "scooter", kind: "patrol", range: 150, src: 26, x: 63, y: 35 },
-  { height: 54, id: "walker", kind: "patrol", range: 110, src: 18, x: 53, y: 78 },
-  { height: 56, id: "patrol-teacher", kind: "patrol", range: 90, src: 17, x: 38, y: 48 }
+  { bubble: 33, bubbleSide: "right", height: 64, id: "chat-pair", src: 27, x: 45.5, y: 44 },
+  { bubble: 35, bubbleSide: "left", height: 60, id: "greeter", src: 8, x: 70, y: 41 },
+  { bubble: 34, bubbleSide: "right", height: 58, id: "teacher", src: 21, x: 32, y: 43 },
+  { height: 58, id: "sitter", kind: "idle", src: 30, x: 55, y: 62 },
+  { height: 56, id: "scooter", kind: "patrol", range: 150, src: 26, x: 55, y: 38 },
+  { height: 54, id: "walker", kind: "patrol", range: 110, src: 18, x: 52, y: 72 },
+  { height: 56, id: "patrol-teacher", kind: "patrol", range: 90, src: 17, x: 40, y: 47 }
+];
+
+const MATH_ROOM_BG = `${CAMPUS_ROOT}/math-room/interior-empty.png`;
+const MATH_ROOM_SHADOW_SM = `${CAMPUS_ROOT}/math-room/shadows/shadow_character_sm.png`;
+const MATH_ROOM_SHADOW_MD = `${CAMPUS_ROOT}/math-room/shadows/shadow_character_md.png`;
+const MATH_ROOM_PROP_SHADOW_MD = `${CAMPUS_ROOT}/math-room/shadows/shadow_prop_md.png`;
+const MATH_ROOM_PROP_SHADOW_LG = `${CAMPUS_ROOT}/math-room/shadows/shadow_prop_lg.png`;
+const mathRoomPropSrc = (name: string) => `${CAMPUS_ROOT}/math-room/props/${name}.png`;
+const mathRoomNpcSrc = (role: string, facing: string, mode: string) =>
+  `${CAMPUS_ROOT}/math-room/npcs/${role}/${role}_${facing}_${mode}.png`;
+
+const MATH_ROOM_WALK_ZONES: WalkZone[] = [
+  { x1: 16, x2: 84, y1: 50, y2: 91 },
+  { x1: 23, x2: 77, y1: 41, y2: 70 },
+  { x1: 57, x2: 80, y1: 35, y2: 58 },
+  { x1: 36, x2: 44, y1: 78, y2: 92 },
+  { x1: 60, x2: 68, y1: 78, y2: 92 }
+];
+
+type MathProp = {
+  desk?: boolean;
+  height: number;
+  id: string;
+  name: string;
+  shadow?: "lg" | "md";
+  x: number;
+  y: number;
+};
+
+const MATH_ROOM_PROPS: MathProp[] = [
+  { id: "shelf", name: "prop_01_cube_display_shelf", x: 19.5, y: 62.5, height: 170, shadow: "lg" },
+  { id: "blocks", name: "prop_09_cube_blocks_cluster", x: 18.5, y: 73.5, height: 82, shadow: "md" },
+  { id: "abacus", name: "prop_02_wooden_abacus", x: 28, y: 72, height: 118, shadow: "md" },
+  { id: "tangram", name: "prop_03_tangram_table", x: 37.5, y: 78, height: 98, shadow: "md" },
+  { id: "yellow", name: "prop_04_pedestal_yellow_sphere", x: 37.2, y: 56.5, height: 68, shadow: "md" },
+  { id: "red", name: "prop_05_pedestal_red_sphere", x: 49.7, y: 50.5, height: 70, shadow: "md" },
+  { id: "cone", name: "prop_06_pedestal_gold_cone", x: 45, y: 62, height: 72, shadow: "md" },
+  { id: "purple", name: "prop_07_pedestal_purple_icosahedron", x: 50.7, y: 63.5, height: 74, shadow: "md" },
+  { id: "pink", name: "prop_08_pedestal_pink_polyhedron", x: 57.3, y: 57.5, height: 72, shadow: "md" },
+  { id: "shelf-a", name: "prop_11_low_bookshelf", x: 57, y: 72, height: 92, shadow: "md" },
+  { id: "shelf-b", name: "prop_11_low_bookshelf", x: 81, y: 60.5, height: 100, shadow: "md" },
+  { id: "desk-a", name: "prop_10_study_desk_stool", x: 68, y: 44, height: 92, shadow: "md", desk: true },
+  { id: "desk-b", name: "prop_10_study_desk_stool", x: 76, y: 58, height: 92, shadow: "md", desk: true },
+  { id: "desk-c", name: "prop_10_study_desk_stool", x: 74, y: 78, height: 96, shadow: "md", desk: true },
+  { id: "desk-d", name: "prop_10_study_desk_stool", x: 83, y: 86, height: 98, shadow: "md", desk: true },
+  { id: "plant-a", name: "prop_12_potted_plant", x: 10, y: 72, height: 96, shadow: "md" },
+  { id: "plant-b", name: "prop_12_potted_plant", x: 30.5, y: 55, height: 78, shadow: "md" },
+  { id: "plant-c", name: "prop_12_potted_plant", x: 88, y: 78, height: 96, shadow: "md" },
+  { id: "plant-d", name: "prop_12_potted_plant", x: 66, y: 92, height: 78, shadow: "md" }
+];
+
+type MathNpcSpec = {
+  facing: "back_left" | "back_right" | "front_left" | "front_right";
+  height: number;
+  id: string;
+  kind: "idle" | "patrol";
+  mode: "idle" | "walk";
+  range?: number;
+  role: "boy_student" | "girl_student" | "math_teacher";
+  x: number;
+  y: number;
+};
+
+const MATH_ROOM_NPCS: MathNpcSpec[] = [
+  { id: "teacher-board", role: "math_teacher", facing: "front_right", mode: "idle", kind: "idle", x: 34.5, y: 55.5, height: 150 },
+  { id: "girl-board", role: "girl_student", facing: "front_left", mode: "idle", kind: "idle", x: 41.5, y: 50, height: 128 },
+  { id: "boy-shelf", role: "boy_student", facing: "back_left", mode: "idle", kind: "idle", x: 30.5, y: 59, height: 122 },
+  { id: "boy-abacus", role: "boy_student", facing: "front_right", mode: "idle", kind: "idle", x: 22.5, y: 67, height: 118 },
+  { id: "girl-tangram", role: "girl_student", facing: "front_left", mode: "idle", kind: "idle", x: 38, y: 70, height: 120 },
+  { id: "boy-red", role: "boy_student", facing: "front_left", mode: "idle", kind: "idle", x: 46.5, y: 53.5, height: 122 },
+  { id: "girl-pink", role: "girl_student", facing: "front_right", mode: "idle", kind: "idle", x: 57.5, y: 54, height: 122 },
+  { id: "boy-desk-a", role: "boy_student", facing: "front_left", mode: "idle", kind: "idle", x: 68, y: 42, height: 120 },
+  { id: "girl-desk-b", role: "girl_student", facing: "front_right", mode: "idle", kind: "idle", x: 76, y: 56, height: 120 },
+  { id: "teacher-walk", role: "math_teacher", facing: "front_right", mode: "walk", kind: "patrol", x: 52, y: 71, height: 150, range: 90 }
 ];
 
 const EMOTES: Array<{ emote: Emote; labelEn: string; labelZh: string }> = [
@@ -306,9 +383,10 @@ function nearestWalkable(point: WalkerPoint, zones: WalkZone[]) {
 }
 
 function facingFor(dx: number, dy: number, fallback: Facing): Facing {
-  if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return fallback;
-  if (dy < 0) return dx < 0 ? "nw" : "ne";
-  return dx < 0 ? "sw" : "se";
+  const horizontal = Math.abs(dx) < 0.01 ? (fallback === "nw" || fallback === "sw" ? -1 : 1) : Math.sign(dx);
+  const vertical = Math.abs(dy) < 0.01 ? (fallback === "nw" || fallback === "ne" ? -1 : 1) : Math.sign(dy);
+  if (vertical < 0) return horizontal < 0 ? "nw" : "ne";
+  return horizontal < 0 ? "sw" : "se";
 }
 
 function sceneDistance(a: WalkerPoint, b: WalkerPoint) {
@@ -359,9 +437,9 @@ function avatarText(child: WorldChild) {
 
 function useWalker(
   initial: WalkerPoint,
-  options: { onMoveStart?: () => void; step?: number; zones?: WalkZone[] } = {}
+  options: { onMoveStart?: () => void; speed?: number; zones?: WalkZone[] } = {}
 ) {
-  const { onMoveStart, step = 1.4, zones } = options;
+  const { onMoveStart, speed = 24, zones } = options;
   const [pos, setPos] = useState<WalkerPoint>(initial);
   const [facing, setFacing] = useState<Facing>("se");
   const [walking, setWalking] = useState(false);
@@ -387,6 +465,11 @@ function useWalker(
     setPos(clamped);
     return clamped;
   }, [zones]);
+
+  useEffect(() => {
+    if (!zones) return;
+    applyPos(posRef.current);
+  }, [applyPos, zones]);
 
   useEffect(() => {
     const normalize = (key: string) => {
@@ -419,7 +502,13 @@ function useWalker(
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", clear);
 
-    const timer = window.setInterval(() => {
+    let frame = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const delta = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      last = now;
+      const amount = speed * delta;
       const keys = pressed.current;
       let dx = 0;
       let dy = 0;
@@ -432,46 +521,47 @@ function useWalker(
         target.current = null;
         const length = Math.hypot(dx, dy) || 1;
         applyPos({
-          x: posRef.current.x + (dx / length) * step,
-          y: posRef.current.y + (dy / length) * step
+          x: posRef.current.x + (dx / length) * amount,
+          y: posRef.current.y + (dy / length) * amount
         });
         commitFacing(facingFor(dx, dy, facingRef.current));
         setWalking(true);
-        return;
+      } else {
+        const goal = target.current;
+        if (!goal) {
+          setWalking(false);
+        } else {
+          const current = posRef.current;
+          const goalDx = goal.x - current.x;
+          const goalDy = goal.y - current.y;
+          const distance = Math.hypot(goalDx, goalDy);
+          if (distance <= amount) {
+            applyPos(goal);
+            target.current = null;
+            setWalking(false);
+          } else {
+            applyPos({
+              x: current.x + (goalDx / distance) * amount,
+              y: current.y + (goalDy / distance) * amount
+            });
+            commitFacing(facingFor(goalDx, goalDy, facingRef.current));
+            setWalking(true);
+          }
+        }
       }
 
-      const goal = target.current;
-      if (!goal) {
-        setWalking(false);
-        return;
-      }
+      frame = window.requestAnimationFrame(tick);
+    };
 
-      const current = posRef.current;
-      const goalDx = goal.x - current.x;
-      const goalDy = goal.y - current.y;
-      const distance = Math.hypot(goalDx, goalDy);
-      if (distance <= step) {
-        applyPos(goal);
-        target.current = null;
-        setWalking(false);
-        return;
-      }
-
-      applyPos({
-        x: current.x + (goalDx / distance) * step,
-        y: current.y + (goalDy / distance) * step
-      });
-      commitFacing(facingFor(goalDx, goalDy, facingRef.current));
-      setWalking(true);
-    }, 40);
+    frame = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", clear);
-      window.clearInterval(timer);
+      window.cancelAnimationFrame(frame);
     };
-  }, [applyPos, commitFacing, step]);
+  }, [applyPos, commitFacing, speed]);
 
   const moveTo = useCallback((x: number, y: number) => {
     const goal = zones ? nearestWalkable({ x, y }, zones) : { x: clamp(x, 5, 95), y: clamp(y, 10, 93) };
@@ -501,8 +591,8 @@ export function KoalaWorld({
   onLanguage,
   onLogout,
   onModeChange,
-  onOpenTask,
-  onOpenTasks,
+  onCompleteMission,
+  onLaunchMission,
   totalEnergy
 }: {
   activeChild: WorldChild;
@@ -513,26 +603,45 @@ export function KoalaWorld({
   onLanguage: (language: WorldLanguage) => void;
   onLogout: () => void;
   onModeChange: (mode: "child" | "parent") => void;
-  onOpenTask: (missionId: string) => void;
-  onOpenTasks: () => void;
+  onCompleteMission?: (missionId: string, note?: string) => void | Promise<void>;
+  onLaunchMission?: (missionId: string) => void | Promise<void>;
   totalEnergy: number;
 }) {
   const [room, setRoom] = useState<SubjectId | null>(null);
   const [sitting, setSitting] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(false);
+  const [tasksMissionId, setTasksMissionId] = useState<string | null>(null);
+  const [mathScale, setMathScale] = useState(1);
   const [emote, setEmote] = useState<Emote | null>(null);
   const [pendingEmote, setPendingEmote] = useState<Emote | null>(null);
   const [socialNotice, setSocialNotice] = useState<{ text: string; title: string } | null>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const pointerStartRef = useRef<{ dragging: boolean; id: number; scrollLeft: number; scrollTop: number; type: string; x: number; y: number } | null>(null);
+  const panningRef = useRef(false);
   const worldWalker = useWalker(
     { x: 51, y: 58 },
-    { onMoveStart: () => setEmote(null), step: 1, zones: WALK_ZONES }
+    { onMoveStart: () => setEmote(null), speed: 23, zones: WALK_ZONES }
   );
   const roomWalker = useWalker(
     { x: 50, y: 76 },
-    { onMoveStart: () => setSitting(false), step: 1.5 }
+    {
+      onMoveStart: () => setSitting(false),
+      speed: 34,
+      zones: room === "math" ? MATH_ROOM_WALK_ZONES : undefined
+    }
   );
   const isChinese = language === "zh";
+
+  useEffect(() => {
+    const updateScale = () => {
+      setMathScale(Math.max(window.innerWidth / 1344, window.innerHeight / 756));
+    };
+    updateScale();
+    window.addEventListener("resize", updateScale);
+    return () => window.removeEventListener("resize", updateScale);
+  }, []);
 
   useEffect(() => {
     if (!worldWalker.walking && pendingEmote) {
@@ -622,6 +731,122 @@ export function KoalaWorld({
     setEmote((current) => (current === next ? null : next));
   };
 
+  const openTaskPanel = (missionId: string | null = null) => {
+    setScheduleOpen(false);
+    setMenuOpen(false);
+    setTasksMissionId(missionId);
+    setTasksOpen(true);
+  };
+
+  const beginMapPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest("button")) return;
+    const viewport = viewportRef.current;
+    pointerStartRef.current = {
+      dragging: false,
+      id: event.pointerId,
+      scrollLeft: viewport?.scrollLeft ?? 0,
+      scrollTop: viewport?.scrollTop ?? 0,
+      type: event.pointerType,
+      x: event.clientX,
+      y: event.clientY
+    };
+    panningRef.current = false;
+    if (event.pointerType === "mouse") {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  };
+
+  const moveMapPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStartRef.current;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!start.dragging && Math.hypot(dx, dy) > 7) {
+      start.dragging = true;
+      panningRef.current = true;
+    }
+    if (!start.dragging || event.pointerType !== "mouse") return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    viewport.scrollLeft = start.scrollLeft - dx;
+    viewport.scrollTop = start.scrollTop - dy;
+    event.preventDefault();
+  };
+
+  const endMapPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStartRef.current;
+    if (!start || start.id !== event.pointerId) return;
+    pointerStartRef.current = null;
+    panningRef.current = false;
+    if (start.dragging) return;
+    handleStageClick(event, worldWalker);
+  };
+
+  const cancelMapPointer = () => {
+    pointerStartRef.current = null;
+    panningRef.current = false;
+  };
+
+  const handleViewportScroll = () => {
+    const start = pointerStartRef.current;
+    if (!start || start.type !== "touch") return;
+    start.dragging = true;
+    panningRef.current = true;
+  };
+
+  useEffect(() => {
+    if (room) return;
+    const viewport = viewportRef.current;
+    const map = viewport?.querySelector<HTMLElement>(".kw-worldMap");
+    if (!viewport || !map) return;
+    const frame = window.requestAnimationFrame(() => {
+      const x = (worldWalker.pos.x / 100) * map.clientWidth;
+      const y = (worldWalker.pos.y / 100) * map.clientHeight;
+      viewport.scrollLeft = x - viewport.clientWidth / 2;
+      viewport.scrollTop = y - viewport.clientHeight / 2;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [room]);
+
+  useEffect(() => {
+    if (room || panningRef.current) return;
+    const viewport = viewportRef.current;
+    const map = viewport?.querySelector<HTMLElement>(".kw-worldMap");
+    if (!viewport || !map) return;
+    const x = (worldWalker.pos.x / 100) * map.clientWidth;
+    const y = (worldWalker.pos.y / 100) * map.clientHeight;
+    const marginX = viewport.clientWidth * 0.28;
+    const marginY = viewport.clientHeight * 0.28;
+    let left = viewport.scrollLeft;
+    let top = viewport.scrollTop;
+    if (x < left + marginX) left = x - marginX;
+    else if (x > left + viewport.clientWidth - marginX) left = x - viewport.clientWidth + marginX;
+    if (y < top + marginY) top = y - marginY;
+    else if (y > top + viewport.clientHeight - marginY) top = y - viewport.clientHeight + marginY;
+    if (left !== viewport.scrollLeft || top !== viewport.scrollTop) {
+      viewport.scrollTo({ left, top, behavior: "auto" });
+    }
+  }, [room, worldWalker.pos.x, worldWalker.pos.y]);
+
+  const scheduleBoardButton = (
+    <button
+      className={`kw-board ${room === "math" ? "kw-mathBoard" : ""}`}
+      type="button"
+      onClick={() => setScheduleOpen(true)}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
+      <span className="kw-boardKicker">{isChinese ? "今日安排" : "TODAY"}</span>
+      <strong>{isChinese ? "日程看板" : "Schedule board"}</strong>
+      <span className="kw-boardCount">{missions.length}</span>
+      <span className="kw-boardDot" aria-hidden />
+    </button>
+  );
+
+  const roomPlayerView = (
+    <Player child={activeChild} facing={roomWalker.facing} pos={roomWalker.pos} sitting={sitting} walking={roomWalker.walking} />
+  );
+
   if (room && activeSubject) {
     return (
       <main className="kw-shell kw-roomShell">
@@ -635,51 +860,66 @@ export function KoalaWorld({
           onLanguage={onLanguage}
           onLogout={onLogout}
           onModeChange={onModeChange}
-          onOpenTasks={onOpenTasks}
+          onOpenTasks={() => openTaskPanel(null)}
           onRoomBack={leaveRoom}
           roomLabel={isChinese ? activeSubject.nameZh : activeSubject.nameEn}
           totalEnergy={totalEnergy}
         />
 
         <section
-          className="kw-roomStage"
-          onPointerDown={(event) => {
+          className={`kw-roomStage ${room === "math" ? "kw-mathRoom" : ""}`}
+          onPointerDown={room === "math" ? undefined : (event) => {
             const target = event.target as HTMLElement;
             if (target.closest("button")) return;
             handleStageClick(event, roomWalker);
           }}
         >
-          <div className="kw-roomCeiling" aria-hidden />
-          <div className="kw-roomWall" aria-hidden>
-            <div className="kw-roomWindow"><i /><i /><i /><i /></div>
-            <div className="kw-roomPoster">{activeSubject.letter}</div>
-          </div>
-          <div className="kw-roomSunbeam" aria-hidden />
-          <div className="kw-roomFloor" aria-hidden>
-            <div className="kw-roomRug" />
-          </div>
-          <div className="kw-roomMotes" aria-hidden>
-            {ROOM_MOTES.map((mote, index) => (
-              <span
-                key={index}
-                style={{ left: `${mote.left}%`, top: `${mote.top}%`, animationDelay: `${mote.delay}s` } as CSSProperties}
-              />
-            ))}
-          </div>
-
-          <button
-            className="kw-board"
-            type="button"
-            onClick={() => setScheduleOpen(true)}
-            onPointerDown={(event) => event.stopPropagation()}
-          >
-            <span className="kw-boardKicker">{isChinese ? "今日安排" : "TODAY"}</span>
-            <strong>{isChinese ? "日程看板" : "Schedule board"}</strong>
-            <span className="kw-boardCount">{missions.length}</span>
-            <span className="kw-boardDot" aria-hidden />
-          </button>
-
-          <div className="kw-roomDesks" aria-label={isChinese ? "可交互桌椅" : "Interactive desks"}>
+          {room === "math" ? (
+            <div
+              className="kw-mathScene"
+              onPointerDown={(event) => {
+                const target = event.target as HTMLElement;
+                if (target.closest("button")) return;
+                handleStageClick(event, roomWalker);
+              }}
+              style={{ "--math-scale": mathScale } as CSSProperties}
+            >
+              <img alt="" className="kw-mathBackdrop" draggable={false} src={MATH_ROOM_BG} />
+              {MATH_ROOM_PROPS.map((prop) => (
+                <MathPropView
+                  deskLabel={isChinese ? "使用这张书桌" : "Use this desk"}
+                  key={prop.id}
+                  onDesk={() => setMenuOpen(true)}
+                  prop={prop}
+                />
+              ))}
+              {MATH_ROOM_NPCS.map((npc) => (
+                <MathNpcView key={npc.id} npc={npc} />
+              ))}
+              {scheduleBoardButton}
+              {roomPlayerView}
+            </div>
+          ) : (
+            <>
+              <div className="kw-roomCeiling" aria-hidden />
+              <div className="kw-roomWall" aria-hidden>
+                <div className="kw-roomWindow"><i /><i /><i /><i /></div>
+                <div className="kw-roomPoster">{activeSubject.letter}</div>
+              </div>
+              <div className="kw-roomSunbeam" aria-hidden />
+              <div className="kw-roomFloor" aria-hidden>
+                <div className="kw-roomRug" />
+              </div>
+              <div className="kw-roomMotes" aria-hidden>
+                {ROOM_MOTES.map((mote, index) => (
+                  <span
+                    key={index}
+                    style={{ left: `${mote.left}%`, top: `${mote.top}%`, animationDelay: `${mote.delay}s` } as CSSProperties}
+                  />
+                ))}
+              </div>
+              {scheduleBoardButton}
+              <div className="kw-roomDesks" aria-label={isChinese ? "可交互桌椅" : "Interactive desks"}>
             {[
               { x: 32, y: 66 },
               { x: 56, y: 69 },
@@ -711,6 +951,9 @@ export function KoalaWorld({
               </button>
             ))}
           </div>
+          {roomPlayerView}
+            </>
+          )}
 
           <div className="kw-roomMembers">
             {presence[room].map((child) => (
@@ -720,8 +963,6 @@ export function KoalaWorld({
               </span>
             ))}
           </div>
-
-          <Player child={activeChild} facing={roomWalker.facing} pos={roomWalker.pos} sitting={sitting} walking={roomWalker.walking} />
 
           <div className="kw-roomActions">
             <button className="kw-ghostButton" type="button" onClick={() => setScheduleOpen(true)}>
@@ -743,9 +984,9 @@ export function KoalaWorld({
             isChinese={isChinese}
             missions={missions}
             onClose={() => setScheduleOpen(false)}
+            onLaunchMission={onLaunchMission}
             onOpenTask={(missionId) => {
-              setScheduleOpen(false);
-              onOpenTask(missionId);
+              openTaskPanel(missionId);
             }}
           />
         ) : null}
@@ -755,15 +996,28 @@ export function KoalaWorld({
             isChinese={isChinese}
             missions={subjectMissions}
             onClose={() => setMenuOpen(false)}
-            onOpenTask={(missionId) => {
-              setMenuOpen(false);
-              onOpenTask(missionId);
-            }}
-            onOpenTasks={() => {
-              setMenuOpen(false);
-              onOpenTasks();
-            }}
+            onLaunchMission={onLaunchMission}
+            onOpenTask={(missionId) => openTaskPanel(missionId)}
+            onOpenTasks={() => openTaskPanel(null)}
             subject={activeSubject}
+          />
+        ) : null}
+
+        {tasksOpen ? (
+          <TasksOverlay
+            activeChild={activeChild}
+            doneCount={doneCount}
+            initialMissionId={tasksMissionId}
+            isChinese={isChinese}
+            missions={missions}
+            onClose={() => setTasksOpen(false)}
+            onCompleteMission={onCompleteMission}
+            onLaunchMission={onLaunchMission}
+            onEnterRoom={(subject) => {
+              setTasksOpen(false);
+              enterRoom(subject);
+            }}
+            totalEnergy={totalEnergy}
           />
         ) : null}
       </main>
@@ -782,19 +1036,19 @@ export function KoalaWorld({
         onLanguage={onLanguage}
         onLogout={onLogout}
         onModeChange={onModeChange}
-        onOpenTasks={onOpenTasks}
+        onOpenTasks={() => openTaskPanel(null)}
         totalEnergy={totalEnergy}
       />
 
       <section className="kw-worldStage">
-        <div
-          className="kw-worldMap"
-          onPointerDown={(event) => {
-            const target = event.target as HTMLElement;
-            if (target.closest("button")) return;
-            handleStageClick(event, worldWalker);
-          }}
-        >
+        <div className="kw-worldViewport" onScroll={handleViewportScroll} ref={viewportRef}>
+          <div
+            className="kw-worldMap"
+            onPointerCancel={cancelMapPointer}
+            onPointerDown={beginMapPointer}
+            onPointerMove={moveMapPointer}
+            onPointerUp={endMapPointer}
+          >
           <img alt="" className="kw-worldBackdrop" draggable={false} src={CAMPUS_MAP} />
           <div className="kw-worldTint" aria-hidden />
 
@@ -858,7 +1112,6 @@ export function KoalaWorld({
                 onClick={() => enterRoom(entrance.subject)}
                 onPointerDown={(event) => event.stopPropagation()}
               >
-                <span className="kw-entryRing" aria-hidden />
                 <span className="kw-entryBubble">
                   {isChinese ? `进入${subject.nameZh}` : `Enter ${subject.nameEn}`}
                 </span>
@@ -892,40 +1145,314 @@ export function KoalaWorld({
             walking={worldWalker.walking}
             emote={emote}
           />
-
-          {socialNotice ? (
-            <div className="kw-socialNotice" role="status">
-              <strong>{socialNotice.title}</strong>
-              <span>{socialNotice.text}</span>
-            </div>
-          ) : null}
-
-          <div className="kw-emoteBar" aria-label={isChinese ? "社交动作" : "Social actions"}>
-            {EMOTES.map((item) => (
-              <button
-                key={item.emote}
-                className={emote === item.emote ? "active" : ""}
-                type="button"
-                onClick={() => activateEmote(item.emote)}
-              >
-                {isChinese ? item.labelZh : item.labelEn}
-              </button>
-            ))}
-            {emote === "sit" ? (
-              <button type="button" onClick={() => setEmote(null)}>
-                {isChinese ? "站起" : "Stand up"}
-              </button>
-            ) : null}
-          </div>
-
-          <div className="kw-hint">
-            <span>{isChinese ? "点击建筑或发光门进入教室" : "Tap a building or glowing door to enter"}</span>
-            <span>{isChinese ? "方向键或点击地面行走，试试社交动作" : "Arrow keys or tap the ground to walk, then try an emote"}</span>
           </div>
         </div>
+
+        {socialNotice ? (
+          <div className="kw-socialNotice" role="status">
+            <strong>{socialNotice.title}</strong>
+            <span>{socialNotice.text}</span>
+          </div>
+        ) : null}
+
+        <div className="kw-emoteBar" aria-label={isChinese ? "社交动作" : "Social actions"}>
+          {EMOTES.map((item) => (
+            <button
+              key={item.emote}
+              className={emote === item.emote ? "active" : ""}
+              type="button"
+              onClick={() => activateEmote(item.emote)}
+            >
+              {isChinese ? item.labelZh : item.labelEn}
+            </button>
+          ))}
+          {emote === "sit" ? (
+            <button type="button" onClick={() => setEmote(null)}>
+              {isChinese ? "站起" : "Stand up"}
+            </button>
+          ) : null}
+        </div>
+
+        <div className="kw-hint">
+          <span>{isChinese ? "拖动或滚动地图浏览，点击建筑进入教室" : "Drag or scroll to explore, tap a building to enter"}</span>
+          <span>{isChinese ? "方向键或点击地面行走，试试社交动作" : "Arrow keys or tap the ground to walk, then try an emote"}</span>
+        </div>
       </section>
+
+      {tasksOpen ? (
+        <TasksOverlay
+          activeChild={activeChild}
+          doneCount={doneCount}
+          initialMissionId={tasksMissionId}
+          isChinese={isChinese}
+          missions={missions}
+          onClose={() => setTasksOpen(false)}
+          onCompleteMission={onCompleteMission}
+          onLaunchMission={onLaunchMission}
+          onEnterRoom={(subject) => {
+            setTasksOpen(false);
+            enterRoom(subject);
+          }}
+          totalEnergy={totalEnergy}
+        />
+      ) : null}
     </main>
   );
+}
+
+type TaskFilter = "all" | "done" | "todo";
+
+function TasksOverlay({
+  activeChild,
+  doneCount,
+  initialMissionId,
+  isChinese,
+  missions,
+  onClose,
+  onCompleteMission,
+  onEnterRoom,
+  onLaunchMission,
+  totalEnergy
+}: {
+  activeChild: WorldChild;
+  doneCount: number;
+  initialMissionId: string | null;
+  isChinese: boolean;
+  missions: WorldMission[];
+  onClose: () => void;
+  onCompleteMission?: (missionId: string, note?: string) => void | Promise<void>;
+  onEnterRoom: (subject: SubjectId) => void;
+  onLaunchMission?: (missionId: string) => void | Promise<void>;
+  totalEnergy: number;
+}) {
+  const initialSelectedId =
+    (initialMissionId && missions.some((mission) => mission.id === initialMissionId) ? initialMissionId : null) ??
+    missions.find((mission) => mission.status === "todo")?.id ??
+    missions[0]?.id ??
+    null;
+  const [filter, setFilter] = useState<TaskFilter>(initialMissionId ? "all" : "todo");
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [launching, setLaunching] = useState(false);
+
+  const visibleMissions = missions.filter((mission) => {
+    if (filter === "all") return true;
+    if (filter === "done") return mission.status === "done";
+    return mission.status === "todo" || mission.status === "in_progress";
+  });
+  const selectedMission = visibleMissions.find((mission) => mission.id === selectedId) ?? visibleMissions[0] ?? null;
+
+  useEffect(() => {
+    if (visibleMissions.length && !visibleMissions.some((mission) => mission.id === selectedId)) {
+      setSelectedId(visibleMissions[0].id);
+    }
+  }, [selectedId, visibleMissions]);
+
+  useEffect(() => {
+    setNote("");
+  }, [selectedId]);
+
+  const selectedSubject = selectedMission ? subjectForMission(selectedMission) : null;
+  const isAcademyTask = selectedMission?.source === "koala_academy";
+  const canConfirm =
+    Boolean(selectedMission) &&
+    Boolean(onCompleteMission) &&
+    !isAcademyTask &&
+    selectedMission?.status !== "cancelled" &&
+    selectedMission?.status !== "expired";
+  const showNote = Boolean(selectedMission) && canConfirm;
+
+  const handleComplete = async () => {
+    if (!selectedMission || !onCompleteMission || submitting) return;
+    setSubmitting(true);
+    try {
+      await onCompleteMission(selectedMission.id, note);
+      setNote("");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleLaunch = async () => {
+    if (!selectedMission || !onLaunchMission || launching) return;
+    setLaunching(true);
+    try {
+      await onLaunchMission(selectedMission.id);
+    } finally {
+      setLaunching(false);
+    }
+  };
+
+  const filterLabels: Record<TaskFilter, [string, string]> = {
+    all: ["全部", "All"],
+    done: ["已完成", "Done"],
+    todo: ["待完成", "To do"]
+  };
+
+  return (
+    <div aria-modal="true" className="kw-tasksOverlay" role="dialog">
+      <header className="kw-tasksHeader">
+        <div className="kw-tasksIdentity">
+          <Avatar child={activeChild} size="large" />
+          <div>
+            <span>{isChinese ? "任务清单" : "TASKS"}</span>
+            <h2>{isChinese ? `${activeChild.name} 的今日任务` : `${activeChild.name}'s missions`}</h2>
+            <p>
+              {isChinese ? `已完成 ${doneCount}/${missions.length}` : `${doneCount}/${missions.length} done`}
+              <span aria-hidden> · </span>
+              {isChinese ? `能量 ${totalEnergy}` : `Energy ${totalEnergy}`}
+            </p>
+          </div>
+        </div>
+        <button aria-label={isChinese ? "关闭" : "Close"} className="kw-closeButton" type="button" onClick={onClose}>×</button>
+      </header>
+
+      <div className="kw-taskFilters" role="tablist">
+        {(["todo", "done", "all"] as TaskFilter[]).map((item) => (
+          <button
+            aria-selected={filter === item}
+            className={filter === item ? "active" : ""}
+            key={item}
+            role="tab"
+            type="button"
+            onClick={() => setFilter(item)}
+          >
+            {isChinese ? filterLabels[item][0] : filterLabels[item][1]}
+          </button>
+        ))}
+      </div>
+
+      <div className="kw-tasksBody">
+        <div className="kw-tasksList">
+          {visibleMissions.length ? (
+            visibleMissions.map((mission) => {
+              const subject = subjectForMission(mission);
+              const subjectLabel = subject
+                ? isChinese
+                  ? SUBJECT_BY_ID[subject].nameZh
+                  : SUBJECT_BY_ID[subject].nameEn
+                : mission.category;
+              return (
+                <button
+                  className={`kw-taskCard ${selectedMission?.id === mission.id ? "selected" : ""}`}
+                  key={mission.id}
+                  type="button"
+                  onClick={() => setSelectedId(mission.id)}
+                >
+                  <span className="kw-taskCardTop">
+                    <span className={`kw-taskStatusDot ${mission.status}`} aria-hidden />
+                    <span>{subjectLabel}</span>
+                    <span>{missionDateLabel(mission, isChinese ? "zh" : "en")}</span>
+                  </span>
+                  <strong>{mission.title}</strong>
+                  <small>{mission.target}</small>
+                  <span className="kw-taskCardMeta">
+                    {missionStatusLabel(mission.status, isChinese ? "zh" : "en")}
+                    <span aria-hidden> · </span>
+                    +{mission.energy}
+                  </span>
+                </button>
+              );
+            })
+          ) : (
+            <p className="kw-taskEmpty">{isChinese ? "这里还没有任务。" : "No missions here yet."}</p>
+          )}
+        </div>
+
+        <section className="kw-taskDetail">
+          {selectedMission ? (
+            <>
+              <div className="kw-taskDetailHead">
+                <span className={`kw-taskStatusDot ${selectedMission.status}`} aria-hidden />
+                <div>
+                  <span>{subjecLabelFor(selectedMission, isChinese)}</span>
+                  <h3>{selectedMission.title}</h3>
+                </div>
+              </div>
+              <p className="kw-taskTarget">{selectedMission.target}</p>
+              <dl className="kw-taskFacts">
+                <div>
+                  <dt>{isChinese ? "时间" : "Time"}</dt>
+                  <dd>{missionDateLabel(selectedMission, isChinese ? "zh" : "en")}</dd>
+                </div>
+                <div>
+                  <dt>{isChinese ? "状态" : "Status"}</dt>
+                  <dd>{missionStatusLabel(selectedMission.status, isChinese ? "zh" : "en")}</dd>
+                </div>
+                <div>
+                  <dt>{isChinese ? "奖励" : "Reward"}</dt>
+                  <dd>+{selectedMission.energy}</dd>
+                </div>
+              </dl>
+
+              {isAcademyTask && selectedMission.status === "todo" ? (
+                <div className="kw-taskActionBox">
+                  <p>
+                    {isChinese
+                      ? "开始测试会打开对应的练习页面。"
+                      : "Starting the test opens the matching practice screen."}
+                  </p>
+                  <div className="kw-taskActionRow">
+                    <button className="kw-primaryButton" disabled={!onLaunchMission || launching} type="button" onClick={() => void handleLaunch()}>
+                      {launching
+                        ? isChinese ? "正在打开…" : "Opening…"
+                        : isChinese ? "开始测试" : "Start test"}
+                    </button>
+                    <button
+                      className="kw-ghostButton"
+                      disabled={!selectedSubject}
+                      type="button"
+                      onClick={() => selectedSubject && onEnterRoom(selectedSubject)}
+                    >
+                      {isChinese ? "进入教室" : "Enter room"}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {showNote ? (
+                <div className="kw-taskActionBox">
+                  <label htmlFor="kw-task-note">{isChinese ? "完成备注（可选）" : "Completion note (optional)"}</label>
+                  <textarea
+                    id="kw-task-note"
+                    rows={3}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
+                    placeholder={isChinese ? "写点什么给家长看…" : "Add a note for your family…"}
+                  />
+                  <button className="kw-primaryButton" disabled={submitting} type="button" onClick={() => void handleComplete()}>
+                    {submitting
+                      ? isChinese ? "提交中…" : "Saving…"
+                      : selectedMission.status === "done"
+                        ? isChinese ? "补充备注" : "Save note"
+                        : isChinese ? "完成任务" : "Complete task"}
+                  </button>
+                </div>
+              ) : null}
+
+              {selectedMission.status === "done" && !showNote ? (
+                <p className="kw-taskDoneNote">{isChinese ? "任务已完成。" : "This mission is complete."}</p>
+              ) : null}
+              {selectedMission.status === "cancelled" || selectedMission.status === "expired" ? (
+                <p className="kw-taskDoneNote">
+                  {isChinese ? "该任务已结束，无法再执行。" : "This mission is closed."}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="kw-taskEmpty">{isChinese ? "选择一个任务查看详情。" : "Select a mission to see details."}</p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function subjecLabelFor(mission: WorldMission, isChinese: boolean) {
+  const subject = subjectForMission(mission);
+  if (!subject) return mission.category;
+  return isChinese ? SUBJECT_BY_ID[subject].nameZh : SUBJECT_BY_ID[subject].nameEn;
 }
 
 function WorldHeader({
@@ -957,49 +1484,97 @@ function WorldHeader({
   roomLabel?: string;
   totalEnergy: number;
 }) {
+  const [profileOpen, setProfileOpen] = useState(false);
+  const runProfileAction = (action: () => void) => {
+    setProfileOpen(false);
+    action();
+  };
+
   return (
-    <header className="kw-header">
-      <div className="kw-profile">
-        {onRoomBack ? (
-          <button className="kw-backButton" type="button" onClick={onRoomBack}>
-            <span aria-hidden>←</span>
-            {isChinese ? "回主地图" : "Map"}
+    <>
+      <header className="kw-header">
+        <div className="kw-profile">
+          {onRoomBack ? (
+            <button className="kw-backButton" type="button" onClick={onRoomBack}>
+              <span aria-hidden>←</span>
+              {isChinese ? "回主地图" : "Map"}
+            </button>
+          ) : null}
+          <button
+            aria-label={isChinese ? "打开个人信息" : "Open profile"}
+            className="kw-avatarButton"
+            type="button"
+            onClick={() => setProfileOpen(true)}
+          >
+            <Avatar child={activeChild} size="large" />
           </button>
-        ) : null}
-        <Avatar child={activeChild} size="large" />
-        <div className="kw-profileText">
-          <span>{familyName ?? "Koala Academy"}</span>
-          <h1>{activeChild.name}</h1>
-          <p>{roomLabel ?? (isChinese ? "成长树" : "Growth Tree")}</p>
+          <div className="kw-profileText">
+            <span>{familyName ?? "Koala Academy"}</span>
+            <h1>{activeChild.name}</h1>
+            <p>{roomLabel ?? (isChinese ? "成长树" : "Growth Tree")}</p>
+          </div>
         </div>
-      </div>
 
-      <div className="kw-stats">
-        <div>
-          <span>{isChinese ? "能量" : "Energy"}</span>
-          <strong>{totalEnergy}</strong>
+        <div className="kw-stats">
+          <div>
+            <span>{isChinese ? "能量" : "Energy"}</span>
+            <strong>{totalEnergy}</strong>
+          </div>
+          <div>
+            <span>{isChinese ? "今日完成" : "Done"}</span>
+            <strong>{doneCount}/{missionCount}</strong>
+          </div>
         </div>
-        <div>
-          <span>{isChinese ? "今日完成" : "Done"}</span>
-          <strong>{doneCount}/{missionCount}</strong>
-        </div>
-      </div>
+      </header>
 
-      <div className="kw-headerActions">
-        <button className="kw-primaryButton" type="button" onClick={onOpenTasks}>
-          {isChinese ? "任务清单" : "Tasks"}
-        </button>
-        <button className="kw-ghostButton" type="button" onClick={() => onModeChange("parent")}>
-          {isChinese ? "家长" : "Parent"}
-        </button>
-        <button className="kw-ghostButton" type="button" onClick={() => onLanguage(language === "zh" ? "en" : "zh")}>
-          {language === "zh" ? "EN" : "中文"}
-        </button>
-        <button className="kw-ghostButton" type="button" onClick={onLogout}>
-          {isChinese ? "退出" : "Log out"}
-        </button>
-      </div>
-    </header>
+      {profileOpen ? (
+        <div
+          className="kw-overlay kw-profileOverlay"
+          role="presentation"
+          onPointerDown={(event) => event.target === event.currentTarget && setProfileOpen(false)}
+        >
+          <section aria-modal="true" className="kw-dialog kw-profileDialog" role="dialog">
+            <div className="kw-dialogHead">
+              <div className="kw-profileDialogIdentity">
+                <Avatar child={activeChild} size="large" />
+                <div>
+                  <span className="kw-profileDialogFamily">{familyName ?? "Koala Academy"}</span>
+                  <h2>{activeChild.name}</h2>
+                  <p>{roomLabel ?? (isChinese ? "成长树" : "Growth Tree")}</p>
+                </div>
+              </div>
+              <button className="kw-closeButton" type="button" aria-label={isChinese ? "关闭" : "Close"} onClick={() => setProfileOpen(false)}>×</button>
+            </div>
+
+            <div className="kw-profileDialogStats">
+              <div>
+                <span>{isChinese ? "能量" : "Energy"}</span>
+                <strong>{totalEnergy}</strong>
+              </div>
+              <div>
+                <span>{isChinese ? "今日完成" : "Done"}</span>
+                <strong>{doneCount}/{missionCount}</strong>
+              </div>
+            </div>
+
+            <div className="kw-profileDialogActions">
+              <button className="kw-primaryButton" type="button" onClick={() => runProfileAction(onOpenTasks)}>
+                {isChinese ? "任务清单" : "Tasks"}
+              </button>
+              <button className="kw-ghostButton" type="button" onClick={() => runProfileAction(() => onModeChange("parent"))}>
+                {isChinese ? "家长模式" : "Parent"}
+              </button>
+              <button className="kw-ghostButton" type="button" onClick={() => runProfileAction(() => onLanguage(language === "zh" ? "en" : "zh"))}>
+                {language === "zh" ? "EN" : "中文"}
+              </button>
+              <button className="kw-ghostButton kw-profileLogout" type="button" onClick={() => runProfileAction(onLogout)}>
+                {isChinese ? "退出登录" : "Log out"}
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -1026,12 +1601,14 @@ function Player({
       style={{ left: `${pos.x}%`, top: `${pos.y}%`, zIndex: 100 + Math.round(pos.y) } as CSSProperties}
     >
       <span className="kw-playerName">{child.name}</span>
+      <span className="kw-playerShadow" aria-hidden>
+        <img alt="" draggable={false} src={SHADOW_MD} />
+      </span>
       <span className={`kw-playerSprite ${emote === "sit" ? "withProp" : ""}`}>
         <img alt={child.name} draggable={false} src={charSrc(frame)} />
       </span>
       {walking ? (
         <span className="kw-dust" aria-hidden>
-          <i />
           <i />
           <i />
         </span>
@@ -1052,12 +1629,80 @@ function CampusNpcView({ npc }: { npc: CampusNpc }) {
         "--range": `${npc.range ?? 110}px`
       } as CSSProperties}
     >
+      <span className="kw-npcShadow" aria-hidden>
+        <img alt="" draggable={false} src={SHADOW_SM} />
+      </span>
       <img alt="" draggable={false} src={charSrc(npc.src)} />
       {npc.bubble ? (
         <span className={`kw-npcBubble ${npc.bubbleSide ?? "right"}`}>
           <img alt="" draggable={false} src={charSrc(npc.bubble)} />
         </span>
       ) : null}
+    </div>
+  );
+}
+
+function MathPropView({ deskLabel, onDesk, prop }: { deskLabel: string; onDesk: () => void; prop: MathProp }) {
+  const shadowSrc = prop.shadow === "lg" ? MATH_ROOM_PROP_SHADOW_LG : MATH_ROOM_PROP_SHADOW_MD;
+  const body = (
+    <>
+      <span className="kw-mathPropShadow" aria-hidden>
+        <img alt="" draggable={false} src={shadowSrc} />
+      </span>
+      <img
+        alt=""
+        className="kw-mathPropImg"
+        draggable={false}
+        src={mathRoomPropSrc(prop.name)}
+      />
+    </>
+  );
+  const style = {
+    left: `${prop.x}%`,
+    top: `${prop.y}%`,
+    zIndex: 100 + Math.round(prop.y),
+    "--math-prop-h": `${prop.height}px`
+  } as CSSProperties;
+
+  if (prop.desk) {
+    return (
+      <button
+        aria-label={deskLabel}
+        className="kw-mathProp kw-mathDesk"
+        onClick={onDesk}
+        onPointerDown={(event) => event.stopPropagation()}
+        style={style}
+        type="button"
+      >
+        {body}
+      </button>
+    );
+  }
+
+  return (
+    <span aria-hidden className="kw-mathProp" style={style}>
+      {body}
+    </span>
+  );
+}
+
+function MathNpcView({ npc }: { npc: MathNpcSpec }) {
+  return (
+    <div
+      aria-hidden
+      className={`kw-npc ${npc.kind === "patrol" ? "patrol" : "idle"}`}
+      style={{
+        left: `${npc.x}%`,
+        top: `${npc.y}%`,
+        zIndex: 100 + Math.round(npc.y),
+        "--npc-height": `${npc.height}px`,
+        "--range": `${npc.range ?? 0}px`
+      } as CSSProperties}
+    >
+      <span className="kw-npcShadow" aria-hidden>
+        <img alt="" draggable={false} src={npc.role === "math_teacher" ? MATH_ROOM_SHADOW_MD : MATH_ROOM_SHADOW_SM} />
+      </span>
+      <img alt="" draggable={false} src={mathRoomNpcSrc(npc.role, npc.facing, npc.mode)} />
     </div>
   );
 }
@@ -1074,13 +1719,23 @@ function ScheduleDialog({
   isChinese,
   missions,
   onClose,
+  onLaunchMission,
   onOpenTask
 }: {
   isChinese: boolean;
   missions: WorldMission[];
   onClose: () => void;
+  onLaunchMission?: (missionId: string) => void | Promise<void>;
   onOpenTask: (missionId: string) => void;
 }) {
+  const openMission = (mission: WorldMission) => {
+    if (mission.source === "koala_academy" && mission.status === "todo" && onLaunchMission) {
+      onClose();
+      void onLaunchMission(mission.id);
+      return;
+    }
+    onOpenTask(mission.id);
+  };
   return (
     <div className="kw-overlay" role="presentation" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
       <section aria-modal="true" className="kw-dialog" role="dialog">
@@ -1098,7 +1753,7 @@ function ScheduleDialog({
               key={mission.id}
               className="kw-taskRow"
               type="button"
-              onClick={() => onOpenTask(mission.id)}
+              onClick={() => openMission(mission)}
             >
               <span className="kw-taskTime">{missionDateLabel(mission, isChinese ? "zh" : "en")}</span>
               <span className="kw-taskBody">
@@ -1106,6 +1761,9 @@ function ScheduleDialog({
                 <em>{mission.target}</em>
               </span>
               <span className={`kw-statusPill ${mission.status}`}>{missionStatusLabel(mission.status, isChinese ? "zh" : "en")}</span>
+              {mission.source === "koala_academy" && mission.status === "todo" ? (
+                <span className="kw-taskStart">{isChinese ? "开始" : "Start"}</span>
+              ) : null}
             </button>
           ))}
           {!missions.length ? (
@@ -1124,6 +1782,7 @@ function InteractionMenu({
   isChinese,
   missions,
   onClose,
+  onLaunchMission,
   onOpenTask,
   onOpenTasks,
   subject
@@ -1131,10 +1790,19 @@ function InteractionMenu({
   isChinese: boolean;
   missions: WorldMission[];
   onClose: () => void;
+  onLaunchMission?: (missionId: string) => void | Promise<void>;
   onOpenTask: (missionId: string) => void;
   onOpenTasks: () => void;
   subject: Subject;
 }) {
+  const openMission = (mission: WorldMission) => {
+    if (mission.source === "koala_academy" && mission.status === "todo" && onLaunchMission) {
+      onClose();
+      void onLaunchMission(mission.id);
+      return;
+    }
+    onOpenTask(mission.id);
+  };
   return (
     <div className="kw-overlay" role="presentation" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
       <section aria-modal="true" className="kw-dialog kw-menuDialog" role="dialog">
@@ -1152,13 +1820,16 @@ function InteractionMenu({
         </div>
         <div className="kw-taskList">
           {missions.map((mission) => (
-            <button key={mission.id} className="kw-taskRow" type="button" onClick={() => onOpenTask(mission.id)}>
+            <button key={mission.id} className="kw-taskRow" type="button" onClick={() => openMission(mission)}>
               <span className="kw-taskTime">{missionDateLabel(mission, isChinese ? "zh" : "en")}</span>
               <span className="kw-taskBody">
                 <strong>{mission.title}</strong>
                 <em>{mission.target}</em>
               </span>
               <span className={`kw-statusPill ${mission.status}`}>{missionStatusLabel(mission.status, isChinese ? "zh" : "en")}</span>
+              {mission.source === "koala_academy" && mission.status === "todo" ? (
+                <span className="kw-taskStart">{isChinese ? "开始" : "Start"}</span>
+              ) : null}
             </button>
           ))}
           {!missions.length ? (
