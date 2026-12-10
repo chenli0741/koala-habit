@@ -113,6 +113,7 @@ const ROOM_MOTES = Array.from({ length: 9 }, (_, index) => ({
 }));
 
 const CAMPUS_ROOT = "/koala-academy";
+const READING_URL = "https://koala-academy-five.vercel.app/learn";
 const CAMPUS_MAP = `${CAMPUS_ROOT}/campus-main-scene.png`;
 const SHADOW_SM = `${CAMPUS_ROOT}/shadows/shadow_character_sm.png`;
 const SHADOW_MD = `${CAMPUS_ROOT}/shadows/shadow_character_md.png`;
@@ -997,6 +998,10 @@ export function KoalaWorld({
             missions={subjectMissions}
             onClose={() => setMenuOpen(false)}
             onLaunchMission={onLaunchMission}
+            onOpenReading={() => {
+              setMenuOpen(false);
+              window.open(READING_URL, "_blank");
+            }}
             onOpenTask={(missionId) => openTaskPanel(missionId)}
             onOpenTasks={() => openTaskPanel(null)}
             subject={activeSubject}
@@ -1783,6 +1788,7 @@ function InteractionMenu({
   missions,
   onClose,
   onLaunchMission,
+  onOpenReading,
   onOpenTask,
   onOpenTasks,
   subject
@@ -1791,6 +1797,7 @@ function InteractionMenu({
   missions: WorldMission[];
   onClose: () => void;
   onLaunchMission?: (missionId: string) => void | Promise<void>;
+  onOpenReading?: () => void;
   onOpenTask: (missionId: string) => void;
   onOpenTasks: () => void;
   subject: Subject;
@@ -1818,6 +1825,18 @@ function InteractionMenu({
           <span>{subject.letter}</span>
           <strong>{isChinese ? `${subject.nameZh}教室` : `${subject.nameEn} room`}</strong>
         </div>
+        {subject.subject === "chinese" && onOpenReading ? (
+          <div className="kw-readingCard">
+            <span className="kw-readingIcon">阅</span>
+            <div>
+              <strong>{isChinese ? "中文阅读" : "Chinese reading"}</strong>
+              <em>{isChinese ? "打开中文阅读界面" : "Open the Chinese reading screen"}</em>
+            </div>
+            <button className="kw-primaryButton" type="button" onClick={onOpenReading}>
+              {isChinese ? "阅读" : "Read"}
+            </button>
+          </div>
+        ) : null}
         <div className="kw-taskList">
           {missions.map((mission) => (
             <button key={mission.id} className="kw-taskRow" type="button" onClick={() => openMission(mission)}>
