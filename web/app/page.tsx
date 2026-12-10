@@ -1187,13 +1187,22 @@ export default function Page() {
   async function startAcademyPractice(id: string) {
     if (launchingAcademy.current) return;
     launchingAcademy.current = true;
+    const popup = window.open("about:blank", "_blank");
     try {
       const { launchUrl } = await request<{ launchUrl: string }>(`/academy/missions/${encodeURIComponent(id)}/launch`, {
         method: "POST",
         headers: academyHeaders()
       });
-      window.location.assign(launchUrl);
+      const target = new URL(launchUrl);
+      target.searchParams.set("focus", "1");
+      target.searchParams.set("returnTo", window.location.href);
+      if (popup && !popup.closed) {
+        popup.location.replace(target.toString());
+      } else {
+        window.location.assign(target.toString());
+      }
     } catch (error) {
+      if (popup && !popup.closed) popup.close();
       setMessage(readableRequestError(error, t));
     } finally {
       launchingAcademy.current = false;
