@@ -1,0 +1,99 @@
+{
+  "scene": "Chinese Literature & Calligraphy Classroom (2.5D Isometric)",
+  "version": "1.0-shadow-separated",
+  "layers": {
+    "01_interior_scenes": [
+      "01_interior_scenes/chinese_interior_empty_floor.png",
+      "01_interior_scenes/chinese_interior_reference_full.png"
+    ],
+    "02_props_transparent": [
+      {
+        "file": "02_props_transparent/prop_01_calligraphy_brush_rack.png",
+        "width": 208,
+        "height": 300,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_02_calligraphy_desk_stool.png",
+        "width": 347,
+        "height": 271,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_03_scroll_display_cabinet.png",
+        "width": 248,
+        "height": 303,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_04_guqin_zither_table.png",
+        "width": 303,
+        "height": 218,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_05_carved_wooden_bookshelf.png",
+        "width": 218,
+        "height": 357,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_06_round_tea_table_stools.png",
+        "width": 283,
+        "height": 239,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_07_porcelain_vase_stand.png",
+        "width": 136,
+        "height": 340,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_08_bamboo_planter.png",
+        "width": 198,
+        "height": 327,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "file": "02_props_transparent/prop_09_landscape_folding_screen.png",
+        "width": 233,
+        "height": 347,
+        "anchor": [
+          0.5,
+          1.0
+        ]
+      }
+    ],
+    "03_shadows_transparent": [
+      "03_shadows_transparent/shadow_character_sm.png",
+      "03_shadows_transparent/shadow_character_md.png",
+      "03_shadows_transparent/shadow_prop_md.png",
+      "03_shadows_transparent/shadow_prop_lg.png"
+    ]
+  }
+}

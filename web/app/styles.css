@@ -5587,6 +5587,10 @@ p {
   background: #d9cdb8;
 }
 
+.kw-chineseRoom {
+  background: #e8dcc6;
+}
+
 .kw-mathBackdrop {
   position: absolute;
   inset: 0;
@@ -5652,6 +5656,13 @@ p {
   top: 31.5%;
   z-index: 90;
   width: clamp(126px, 14vw, 190px);
+}
+
+.kw-chineseRoom .kw-board {
+  left: 27%;
+  top: 32%;
+  z-index: 90;
+  width: clamp(140px, 15vw, 210px);
 }
 
 @media (max-width: 900px) {
@@ -5816,6 +5827,11 @@ p {
 .kw-mathRoom .kw-board {
   width: 14%;
   max-width: 210px;
+}
+
+.kw-chineseRoom .kw-board {
+  width: 15%;
+  max-width: 220px;
 }
 
 .kw-worldStage > .kw-hint {

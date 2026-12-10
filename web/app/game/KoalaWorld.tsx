@@ -294,7 +294,7 @@ const MATH_ROOM_WALK_ZONES: WalkZone[] = [
   { x1: 60, x2: 68, y1: 78, y2: 92 }
 ];
 
-type MathProp = {
+type InteriorProp = {
   desk?: boolean;
   height: number;
   id: string;
@@ -304,7 +304,7 @@ type MathProp = {
   y: number;
 };
 
-const MATH_ROOM_PROPS: MathProp[] = [
+const MATH_ROOM_PROPS: InteriorProp[] = [
   { id: "shelf", name: "prop_01_cube_display_shelf", x: 19.5, y: 62.5, height: 170, shadow: "lg" },
   { id: "blocks", name: "prop_09_cube_blocks_cluster", x: 18.5, y: 73.5, height: 82, shadow: "md" },
   { id: "abacus", name: "prop_02_wooden_abacus", x: 28, y: 72, height: 118, shadow: "md" },
@@ -326,7 +326,7 @@ const MATH_ROOM_PROPS: MathProp[] = [
   { id: "plant-d", name: "prop_12_potted_plant", x: 66, y: 92, height: 78, shadow: "md" }
 ];
 
-type MathNpcSpec = {
+type InteriorNpcSpec = {
   facing: "back_left" | "back_right" | "front_left" | "front_right";
   height: number;
   id: string;
@@ -338,7 +338,7 @@ type MathNpcSpec = {
   y: number;
 };
 
-const MATH_ROOM_NPCS: MathNpcSpec[] = [
+const MATH_ROOM_NPCS: InteriorNpcSpec[] = [
   { id: "teacher-board", role: "math_teacher", facing: "front_right", mode: "idle", kind: "idle", x: 34.5, y: 55.5, height: 150 },
   { id: "girl-board", role: "girl_student", facing: "front_left", mode: "idle", kind: "idle", x: 41.5, y: 50, height: 128 },
   { id: "boy-shelf", role: "boy_student", facing: "back_left", mode: "idle", kind: "idle", x: 30.5, y: 59, height: 122 },
@@ -349,6 +349,50 @@ const MATH_ROOM_NPCS: MathNpcSpec[] = [
   { id: "boy-desk-a", role: "boy_student", facing: "front_left", mode: "idle", kind: "idle", x: 68, y: 42, height: 120 },
   { id: "girl-desk-b", role: "girl_student", facing: "front_right", mode: "idle", kind: "idle", x: 76, y: 56, height: 120 },
   { id: "teacher-walk", role: "math_teacher", facing: "front_right", mode: "walk", kind: "patrol", x: 52, y: 71, height: 150, range: 90 }
+];
+
+const CHINESE_ROOM_BG = `${CAMPUS_ROOT}/chinese-room/interior-empty.png`;
+const CHINESE_ROOM_SHADOW_SM = `${CAMPUS_ROOT}/chinese-room/shadows/shadow_character_sm.png`;
+const CHINESE_ROOM_SHADOW_MD = `${CAMPUS_ROOT}/chinese-room/shadows/shadow_character_md.png`;
+const CHINESE_ROOM_PROP_SHADOW_MD = `${CAMPUS_ROOT}/chinese-room/shadows/shadow_prop_md.png`;
+const CHINESE_ROOM_PROP_SHADOW_LG = `${CAMPUS_ROOT}/chinese-room/shadows/shadow_prop_lg.png`;
+const chineseRoomPropSrc = (name: string) => `${CAMPUS_ROOT}/chinese-room/props/${name}.png`;
+const chineseRoomNpcSrc = (role: string, facing: string, mode: string) =>
+  `${CAMPUS_ROOT}/chinese-room/npcs/${role}/${role}_${facing}_${mode}.png`;
+
+const CHINESE_ROOM_WALK_ZONES: WalkZone[] = [
+  { x1: 16, x2: 84, y1: 50, y2: 91 },
+  { x1: 23, x2: 77, y1: 41, y2: 70 },
+  { x1: 57, x2: 80, y1: 35, y2: 58 },
+  { x1: 36, x2: 44, y1: 78, y2: 92 },
+  { x1: 60, x2: 68, y1: 78, y2: 92 }
+];
+
+const CHINESE_ROOM_PROPS: InteriorProp[] = [
+  { id: "brush", name: "prop_01_calligraphy_brush_rack", x: 16, y: 57, height: 104, shadow: "md" },
+  { id: "desk-a", name: "prop_02_calligraphy_desk_stool", x: 22.5, y: 67, height: 92, shadow: "md", desk: true },
+  { id: "desk-b", name: "prop_02_calligraphy_desk_stool", x: 35, y: 72, height: 92, shadow: "md", desk: true },
+  { id: "guqin", name: "prop_04_guqin_zither_table", x: 45, y: 58, height: 76, shadow: "md" },
+  { id: "screen", name: "prop_09_landscape_folding_screen", x: 55, y: 67, height: 114, shadow: "lg" },
+  { id: "scroll", name: "prop_03_scroll_display_cabinet", x: 89, y: 50, height: 112, shadow: "lg" },
+  { id: "shelf-a", name: "prop_05_carved_wooden_bookshelf", x: 12, y: 74, height: 124, shadow: "lg" },
+  { id: "shelf-b", name: "prop_05_carved_wooden_bookshelf", x: 86.5, y: 64, height: 116, shadow: "md" },
+  { id: "tea", name: "prop_06_round_tea_table_stools", x: 72, y: 38, height: 82, shadow: "md" },
+  { id: "vase", name: "prop_07_porcelain_vase_stand", x: 64, y: 43, height: 98, shadow: "md" },
+  { id: "bamboo-a", name: "prop_08_bamboo_planter", x: 9, y: 68, height: 104, shadow: "md" },
+  { id: "bamboo-b", name: "prop_08_bamboo_planter", x: 88, y: 79, height: 96, shadow: "md" },
+  { id: "desk-c", name: "prop_02_calligraphy_desk_stool", x: 75.5, y: 71, height: 96, shadow: "md", desk: true },
+  { id: "desk-d", name: "prop_02_calligraphy_desk_stool", x: 82, y: 84, height: 94, shadow: "md", desk: true }
+];
+
+const CHINESE_ROOM_NPCS: InteriorNpcSpec[] = [
+  { id: "teacher-board", role: "math_teacher", facing: "front_right", mode: "idle", kind: "idle", x: 48, y: 51, height: 150 },
+  { id: "girl-board", role: "girl_student", facing: "front_left", mode: "idle", kind: "idle", x: 52, y: 60, height: 126 },
+  { id: "boy-desk-a", role: "boy_student", facing: "front_left", mode: "idle", kind: "idle", x: 25, y: 63, height: 120 },
+  { id: "girl-desk-b", role: "girl_student", facing: "front_right", mode: "idle", kind: "idle", x: 38, y: 68, height: 120 },
+  { id: "boy-desk-c", role: "boy_student", facing: "front_left", mode: "idle", kind: "idle", x: 77, y: 67, height: 120 },
+  { id: "girl-desk-d", role: "girl_student", facing: "front_right", mode: "idle", kind: "idle", x: 83, y: 80, height: 120 },
+  { id: "teacher-walk", role: "math_teacher", facing: "front_right", mode: "walk", kind: "patrol", x: 66, y: 82, height: 150, range: 55 }
 ];
 
 const EMOTES: Array<{ emote: Emote; labelEn: string; labelZh: string }> = [
@@ -630,7 +674,7 @@ export function KoalaWorld({
     {
       onMoveStart: () => setSitting(false),
       speed: 34,
-      zones: room === "math" ? MATH_ROOM_WALK_ZONES : undefined
+      zones: room === "math" ? MATH_ROOM_WALK_ZONES : room === "chinese" ? CHINESE_ROOM_WALK_ZONES : undefined
     }
   );
   const isChinese = language === "zh";
@@ -832,7 +876,7 @@ export function KoalaWorld({
 
   const scheduleBoardButton = (
     <button
-      className={`kw-board ${room === "math" ? "kw-mathBoard" : ""}`}
+      className={`kw-board ${room === "math" ? "kw-mathBoard" : room === "chinese" ? "kw-chineseBoard" : ""}`}
       type="button"
       onClick={() => setScheduleOpen(true)}
       onPointerDown={(event) => event.stopPropagation()}
@@ -847,6 +891,17 @@ export function KoalaWorld({
   const roomPlayerView = (
     <Player child={activeChild} facing={roomWalker.facing} pos={roomWalker.pos} sitting={sitting} walking={roomWalker.walking} />
   );
+
+  const interiorRoom = room === "math" || room === "chinese";
+  const interiorProps = room === "chinese" ? CHINESE_ROOM_PROPS : MATH_ROOM_PROPS;
+  const interiorNpcs = room === "chinese" ? CHINESE_ROOM_NPCS : MATH_ROOM_NPCS;
+  const interiorBg = room === "chinese" ? CHINESE_ROOM_BG : MATH_ROOM_BG;
+  const interiorPropSrc = room === "chinese" ? chineseRoomPropSrc : mathRoomPropSrc;
+  const interiorNpcSrc = room === "chinese" ? chineseRoomNpcSrc : mathRoomNpcSrc;
+  const interiorPropShadowMd = room === "chinese" ? CHINESE_ROOM_PROP_SHADOW_MD : MATH_ROOM_PROP_SHADOW_MD;
+  const interiorPropShadowLg = room === "chinese" ? CHINESE_ROOM_PROP_SHADOW_LG : MATH_ROOM_PROP_SHADOW_LG;
+  const interiorShadowSm = room === "chinese" ? CHINESE_ROOM_SHADOW_SM : MATH_ROOM_SHADOW_SM;
+  const interiorShadowMd = room === "chinese" ? CHINESE_ROOM_SHADOW_MD : MATH_ROOM_SHADOW_MD;
 
   if (room && activeSubject) {
     return (
@@ -868,14 +923,14 @@ export function KoalaWorld({
         />
 
         <section
-          className={`kw-roomStage ${room === "math" ? "kw-mathRoom" : ""}`}
-          onPointerDown={room === "math" ? undefined : (event) => {
+          className={`kw-roomStage ${room === "math" ? "kw-mathRoom" : room === "chinese" ? "kw-chineseRoom" : ""}`}
+          onPointerDown={interiorRoom ? undefined : (event) => {
             const target = event.target as HTMLElement;
             if (target.closest("button")) return;
             handleStageClick(event, roomWalker);
           }}
         >
-          {room === "math" ? (
+          {interiorRoom ? (
             <div
               className="kw-mathScene"
               onPointerDown={(event) => {
@@ -885,17 +940,26 @@ export function KoalaWorld({
               }}
               style={{ "--math-scale": mathScale } as CSSProperties}
             >
-              <img alt="" className="kw-mathBackdrop" draggable={false} src={MATH_ROOM_BG} />
-              {MATH_ROOM_PROPS.map((prop) => (
-                <MathPropView
+              <img alt="" className="kw-mathBackdrop" draggable={false} src={interiorBg} />
+              {interiorProps.map((prop) => (
+                <InteriorPropView
                   deskLabel={isChinese ? "使用这张书桌" : "Use this desk"}
                   key={prop.id}
                   onDesk={() => setMenuOpen(true)}
                   prop={prop}
+                  propSrc={interiorPropSrc}
+                  shadowLg={interiorPropShadowLg}
+                  shadowMd={interiorPropShadowMd}
                 />
               ))}
-              {MATH_ROOM_NPCS.map((npc) => (
-                <MathNpcView key={npc.id} npc={npc} />
+              {interiorNpcs.map((npc) => (
+                <InteriorNpcView
+                  key={npc.id}
+                  npc={npc}
+                  npcSrc={interiorNpcSrc}
+                  shadowMd={interiorShadowMd}
+                  shadowSm={interiorShadowSm}
+                />
               ))}
               {scheduleBoardButton}
               {roomPlayerView}
@@ -1650,8 +1714,22 @@ function CampusNpcView({ npc }: { npc: CampusNpc }) {
   );
 }
 
-function MathPropView({ deskLabel, onDesk, prop }: { deskLabel: string; onDesk: () => void; prop: MathProp }) {
-  const shadowSrc = prop.shadow === "lg" ? MATH_ROOM_PROP_SHADOW_LG : MATH_ROOM_PROP_SHADOW_MD;
+function InteriorPropView({
+  deskLabel,
+  onDesk,
+  prop,
+  propSrc,
+  shadowLg,
+  shadowMd
+}: {
+  deskLabel: string;
+  onDesk: () => void;
+  prop: InteriorProp;
+  propSrc: (name: string) => string;
+  shadowLg: string;
+  shadowMd: string;
+}) {
+  const shadowSrc = prop.shadow === "lg" ? shadowLg : shadowMd;
   const body = (
     <>
       <span className="kw-mathPropShadow" aria-hidden>
@@ -1661,7 +1739,7 @@ function MathPropView({ deskLabel, onDesk, prop }: { deskLabel: string; onDesk: 
         alt=""
         className="kw-mathPropImg"
         draggable={false}
-        src={mathRoomPropSrc(prop.name)}
+        src={propSrc(prop.name)}
       />
     </>
   );
@@ -1694,7 +1772,17 @@ function MathPropView({ deskLabel, onDesk, prop }: { deskLabel: string; onDesk: 
   );
 }
 
-function MathNpcView({ npc }: { npc: MathNpcSpec }) {
+function InteriorNpcView({
+  npc,
+  npcSrc,
+  shadowMd,
+  shadowSm
+}: {
+  npc: InteriorNpcSpec;
+  npcSrc: (role: string, facing: string, mode: string) => string;
+  shadowMd: string;
+  shadowSm: string;
+}) {
   return (
     <div
       aria-hidden
@@ -1708,9 +1796,9 @@ function MathNpcView({ npc }: { npc: MathNpcSpec }) {
       } as CSSProperties}
     >
       <span className="kw-npcShadow" aria-hidden>
-        <img alt="" draggable={false} src={npc.role === "math_teacher" ? MATH_ROOM_SHADOW_MD : MATH_ROOM_SHADOW_SM} />
+        <img alt="" draggable={false} src={npc.role === "math_teacher" ? shadowMd : shadowSm} />
       </span>
-      <img alt="" draggable={false} src={mathRoomNpcSrc(npc.role, npc.facing, npc.mode)} />
+      <img alt="" draggable={false} src={npcSrc(npc.role, npc.facing, npc.mode)} />
     </div>
   );
 }
