@@ -502,6 +502,19 @@ function clearWebSession() {
   window.localStorage.removeItem(webSessionKey);
 }
 
+function isAcademyTokenExpired(token?: string) {
+  if (!token) return false;
+  try {
+    const payload = token.split(".")[0] ?? "";
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+    const data = JSON.parse(atob(padded)) as { exp?: number };
+    return typeof data.exp !== "number" || data.exp <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 const starterTemplates = [
   { title: "English Reading", category: "Eng", icon: "📘", target: "Read 20 min", energy: "10", tone: "#3F7D58" },
   { title: "Math Practice", category: "Math", icon: "➕", target: "10 questions", energy: "10", tone: "#4B6FA8" },
@@ -673,6 +686,7 @@ export default function Page() {
   const [language, setLanguage] = useState<Language>("en");
   const [booting, setBooting] = useState(true);
   const [gameNotice, setGameNotice] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>("child");
   const [childView, setChildView] = useState<ChildView>("world");
@@ -757,6 +771,9 @@ export default function Page() {
     if (storedSession) {
       setIsSignedIn(true);
       setAppMode("child");
+      if (isAcademyTokenExpired(storedSession.academyToken)) {
+        setSessionExpired(true);
+      }
       void loadFamily(storedSession.familyId).finally(() => setBooting(false));
     } else {
       setBooting(false);
@@ -1196,6 +1213,11 @@ export default function Page() {
 
   async function startAcademyPractice(id: string) {
     if (launchingAcademy.current) return;
+    const token = readWebSession()?.academyToken;
+    if (!token || isAcademyTokenExpired(token)) {
+      setSessionExpired(true);
+      return;
+    }
     launchingAcademy.current = true;
     const popup = window.open("about:blank", "_blank");
     try {
@@ -1214,8 +1236,7 @@ export default function Page() {
     } catch (error) {
       if (popup && !popup.closed) popup.close();
       if (error instanceof RequestError && error.status === 401) {
-        logout();
-        setMessage(language === "zh" ? "登录已过期，请重新登录后再试。" : "Your session expired. Please sign in again.");
+        setSessionExpired(true);
         return;
       }
       setGameNotice(readableRequestError(error, t));
@@ -1570,6 +1591,33 @@ export default function Page() {
           {gameNotice ? (
             <div className="kw-worldToast" role="status">
               {gameNotice}
+            </div>
+          ) : null}
+          {sessionExpired ? (
+            <div className="kw-sessionOverlay" role="presentation">
+              <div aria-modal="true" className="kw-sessionDialog" role="dialog">
+                <h2>{language === "zh" ? "登录已过期" : "Session expired"}</h2>
+                <p>
+                  {language === "zh"
+                    ? "Academy 登录已失效，请重新登录后继续打开题目。"
+                    : "Your Academy session has expired. Please sign in again to open the practice."}
+                </p>
+                <div className="kw-sessionActions">
+                  <button className="secondary" type="button" onClick={() => setSessionExpired(false)}>
+                    {language === "zh" ? "稍后" : "Later"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSessionExpired(false);
+                      logout();
+                      setMessage(language === "zh" ? "请重新登录以继续。" : "Please sign in to continue.");
+                    }}
+                  >
+                    {language === "zh" ? "重新登录" : "Sign in"}
+                  </button>
+                </div>
+              </div>
             </div>
           ) : null}
         </>

@@ -6498,3 +6498,60 @@ p {
   transform: translateX(-50%);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
 }
+
+.kw-sessionOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(18, 26, 20, 0.55);
+}
+
+.kw-sessionDialog {
+  width: min(380px, 100%);
+  padding: 22px;
+  border-radius: 20px;
+  background: #fbf8ef;
+  color: #26332a;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+}
+
+.kw-sessionDialog h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.kw-sessionDialog p {
+  margin: 0 0 16px;
+  color: #5c6a60;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kw-sessionActions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.kw-sessionActions button {
+  min-width: 104px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #3f7d58;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.kw-sessionActions button.secondary {
+  background: #e6e1d4;
+  color: #3d4a40;
+}
