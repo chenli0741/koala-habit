@@ -98,6 +98,11 @@ const CHAIRS: WalkerPoint[] = [
   { x: 50, y: 82 }
 ];
 
+type PresenceStatus = "learning";
+type PresenceEntry = { subject: SubjectId; status: PresenceStatus; at: number };
+
+const PRESENCE_STATUS_ICON: Record<PresenceStatus, string> = { learning: "📖" };
+
 const POLLEN_SPOTS = Array.from({ length: 12 }, (_, index) => ({
   delay: (index * 0.7) % 6,
   duration: 7 + (index % 5),
@@ -669,6 +674,9 @@ export function KoalaWorld({
   const [emote, setEmote] = useState<Emote | null>(null);
   const [pendingEmote, setPendingEmote] = useState<Emote | null>(null);
   const [socialNotice, setSocialNotice] = useState<{ text: string; title: string } | null>(null);
+  const presenceKey = `koala-world-presence:${familyName ?? "family"}`;
+  const [presenceMap, setPresenceMap] = useState<Record<string, PresenceEntry>>({});
+  const [presenceLoaded, setPresenceLoaded] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editCoords, setEditCoords] = useState<Record<string, EditCoord>>({});
   const [editOutput, setEditOutput] = useState("");
@@ -720,26 +728,40 @@ export function KoalaWorld({
     return () => window.clearTimeout(timer);
   }, [socialNotice]);
 
-  const classmates = useMemo(() => {
-    const map: Record<SubjectId, WorldChild[]> = { chinese: [], english: [], math: [], science: [] };
-    const siblings = children.filter((child) => child.id !== activeChild.id);
-    siblings.forEach((child, index) => {
-      const subject = SUBJECTS[index % SUBJECTS.length].subject;
-      map[subject].push(child);
-    });
-    return map;
-  }, [activeChild.id, children]);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(presenceKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, PresenceEntry>;
+        setPresenceMap(parsed);
+      }
+    } catch {
+      // Ignore malformed or unavailable storage.
+    }
+    setPresenceLoaded(true);
+  }, [presenceKey]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !presenceLoaded) return;
+    try {
+      window.localStorage.setItem(presenceKey, JSON.stringify(presenceMap));
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+  }, [presenceKey, presenceLoaded, presenceMap]);
 
   const presence = useMemo(() => {
     const map: Record<SubjectId, WorldChild[]> = { chinese: [], english: [], math: [], science: [] };
-    SUBJECTS.forEach((subject) => {
-      map[subject.subject] = [...classmates[subject.subject]];
+    children.forEach((child) => {
+      const entry = presenceMap[child.id];
+      if (entry) map[entry.subject].push(child);
     });
-    if (room) {
+    if (room && !map[room].some((child) => child.id === activeChild.id)) {
       map[room] = [activeChild, ...map[room]];
     }
     return map;
-  }, [activeChild, classmates, room]);
+  }, [activeChild, children, presenceMap, room]);
 
   const subjectMissions = room ? missions.filter((mission) => subjectForMission(mission) === room) : [];
   const doneCount = missions.filter((mission) => mission.status === "done").length;
@@ -748,6 +770,10 @@ export function KoalaWorld({
 
   const enterRoom = (subject: SubjectId) => {
     setRoom(subject);
+    setPresenceMap((previous) => ({
+      ...previous,
+      [activeChild.id]: { subject, status: "learning", at: Date.now() }
+    }));
     setSitting(false);
     setScheduleOpen(false);
     setMenuOpen(false);
@@ -1343,10 +1369,22 @@ export function KoalaWorld({
               >
                 <div className="kw-buildingBadgeAvatars">
                   {members.slice(0, 4).map((child) => (
-                    <Avatar child={child} key={child.id} size="tiny" />
+                    <span className="kw-buildingBadgeMember" key={child.id}>
+                      <span className="kw-avatarBadge">
+                        <Avatar child={child} size="tiny" />
+                        <span className="kw-avatarStatus" aria-hidden>
+                          {PRESENCE_STATUS_ICON[presenceMap[child.id]?.status ?? "learning"]}
+                        </span>
+                      </span>
+                      <span className="kw-buildingBadgeLabel">{child.name}</span>
+                    </span>
                   ))}
+                  {members.length > 4 ? (
+                    <span className="kw-buildingBadgeMember">
+                      <span className="kw-buildingMore">+{members.length - 4}</span>
+                    </span>
+                  ) : null}
                 </div>
-                <span className="kw-buildingBadgeLabel">{isChinese ? subject.nameZh : subject.nameEn}</span>
               </div>
             );
           })}

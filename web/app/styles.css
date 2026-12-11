@@ -3406,7 +3406,6 @@ p {
   place-items: center;
   width: 26px;
   height: 26px;
-  margin-left: -8px;
   border-radius: 50%;
   background: #20352b;
   color: #fff;
@@ -5121,30 +5120,23 @@ p {
 
 .kw-buildingBadgeAvatars {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 0;
+  gap: 6px;
   min-height: 30px;
-  padding: 3px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 999px;
-  background: rgba(255, 254, 250, 0.82);
-  box-shadow: 0 6px 16px rgba(32, 53, 43, 0.2);
-  backdrop-filter: blur(4px);
 }
 
-.kw-buildingBadgeAvatars .kw-avatar + .kw-avatar {
-  margin-left: -7px;
+.kw-buildingBadgeMember {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
 .kw-avatarBadge {
   position: relative;
   display: inline-flex;
   flex: none;
-}
-
-.kw-buildingBadgeAvatars .kw-avatarBadge + .kw-avatarBadge {
-  margin-left: -7px;
 }
 
 .kw-avatarStatus {
@@ -5171,12 +5163,16 @@ p {
 }
 
 .kw-buildingBadgeLabel {
-  padding: 2px 9px;
+  max-width: 68px;
+  padding: 1px 7px;
+  overflow: hidden;
   border-radius: 999px;
   background: rgba(32, 53, 43, 0.8);
   color: #fff;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   box-shadow: 0 3px 8px rgba(32, 53, 43, 0.2);
 }
 
