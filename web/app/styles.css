@@ -6436,6 +6436,47 @@ p {
   font-style: normal;
 }
 
+.kw-academyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.kw-academyButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid #ded3c1;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffdf8, #f3ead9);
+  color: #20352b;
+  font-size: 15px;
+  font-weight: 850;
+  box-shadow: 0 6px 16px rgba(60, 48, 28, 0.08);
+  cursor: pointer;
+}
+
+.kw-academyButton:hover,
+.kw-academyButton:focus-visible {
+  border-color: #b98a42;
+  background: #fff7e6;
+}
+
+.kw-academyIcon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+@media (max-width: 520px) {
+  .kw-academyGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 @media (max-width: 700px) {
   .kw-readingCard {

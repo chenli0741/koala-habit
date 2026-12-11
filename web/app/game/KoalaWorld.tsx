@@ -118,7 +118,13 @@ const ROOM_MOTES = Array.from({ length: 9 }, (_, index) => ({
 }));
 
 const CAMPUS_ROOT = "/koala-academy";
-const READING_URL = "https://koala-academy-five.vercel.app/learn";
+const ACADEMY_ORIGIN = "https://koala-academy-five.vercel.app";
+const ACADEMY_FEATURES: Array<{ icon: string; labelEn: string; labelZh: string; path: string }> = [
+  { icon: "📖", labelEn: "Learn", labelZh: "学习", path: "/learn" },
+  { icon: "✏️", labelEn: "Practice", labelZh: "练习", path: "/practice/daily" },
+  { icon: "📝", labelEn: "Test", labelZh: "测试", path: "/tests" },
+  { icon: "🔁", labelEn: "Review", labelZh: "复习", path: "/review" }
+];
 const CAMPUS_MAP = `${CAMPUS_ROOT}/campus-main-scene.png`;
 const SHADOW_SM = `${CAMPUS_ROOT}/shadows/shadow_character_sm.png`;
 const SHADOW_MD = `${CAMPUS_ROOT}/shadows/shadow_character_md.png`;
@@ -804,6 +810,27 @@ export function KoalaWorld({
   const sitOnChair = (chair: WalkerPoint) => {
     roomWalker.moveTo(chair.x, chair.y);
     setSitting(true);
+    setMenuOpen(true);
+  };
+
+  const sitAtDesk = (prop: InteriorProp) => {
+    roomWalker.moveTo(Math.min(prop.x + 3, 92), Math.min(prop.y + 2, 92));
+    setSitting(true);
+    setMenuOpen(true);
+  };
+
+  const openAcademyFeature = (path: string) => {
+    const url = new URL(path, ACADEMY_ORIGIN);
+    url.searchParams.set("focus", "1");
+    url.searchParams.set("returnTo", window.location.href);
+    if (activeSubject) {
+      const academySubject = activeSubject.subject === "english" ? "reading" : activeSubject.subject;
+      url.searchParams.set("subject", academySubject);
+      if (path === "/practice/daily") {
+        url.searchParams.set("autostart", "1");
+      }
+    }
+    window.open(url.toString(), "_blank");
   };
 
   const visitSocial = (point: SocialPoint) => {
@@ -1113,7 +1140,7 @@ export function KoalaWorld({
                   editKey={`${room}:prop:${prop.id}`}
                   editing={editMode}
                   key={prop.id}
-                  onDesk={() => setMenuOpen(true)}
+                  onDesk={() => sitAtDesk(prop)}
                   onEditPointerDown={beginEditDrag}
                   prop={prop}
                   propSrc={interiorPropSrc}
@@ -1234,12 +1261,10 @@ export function KoalaWorld({
             missions={subjectMissions}
             onClose={() => setMenuOpen(false)}
             onLaunchMission={onLaunchMission}
+            onOpenAcademy={openAcademyFeature}
             onOpenReading={() => {
               setMenuOpen(false);
-              const url = new URL(READING_URL);
-              url.searchParams.set("focus", "1");
-              url.searchParams.set("returnTo", window.location.href);
-              window.open(url.toString(), "_blank");
+              openAcademyFeature("/learn");
             }}
             onOpenTask={(missionId) => openTaskPanel(missionId)}
             onOpenTasks={() => openTaskPanel(null)}
@@ -2116,6 +2141,7 @@ function InteractionMenu({
   missions,
   onClose,
   onLaunchMission,
+  onOpenAcademy,
   onOpenReading,
   onOpenTask,
   onOpenTasks,
@@ -2125,6 +2151,7 @@ function InteractionMenu({
   missions: WorldMission[];
   onClose: () => void;
   onLaunchMission?: (missionId: string) => void | Promise<void>;
+  onOpenAcademy: (path: string) => void;
   onOpenReading?: () => void;
   onOpenTask: (missionId: string) => void;
   onOpenTasks: () => void;
@@ -2144,14 +2171,30 @@ function InteractionMenu({
         <div className="kw-dialogHead">
           <div>
             <span>{isChinese ? subject.nameZh : subject.nameEn}</span>
-            <h2>{isChinese ? "选择学习内容" : "Choose something to do"}</h2>
-            <p>{isChinese ? "菜单内容来自现有任务，不会新建接口。" : "Menu items come from existing tasks. No new endpoints are created."}</p>
+            <h2>{isChinese ? "坐下来开始学习" : "Take a seat and start learning"}</h2>
+            <p>{isChinese ? "选择 Academy 的学习方式。" : "Choose an Academy activity."}</p>
           </div>
           <button className="kw-closeButton" type="button" aria-label={isChinese ? "关闭" : "Close"} onClick={onClose}>×</button>
         </div>
         <div className="kw-subjectBanner" style={{ "--tone": subject.tone } as CSSProperties}>
           <span>{subject.letter}</span>
           <strong>{isChinese ? `${subject.nameZh}教室` : `${subject.nameEn} room`}</strong>
+        </div>
+        <div className="kw-academyGrid">
+          {ACADEMY_FEATURES.map((feature) => (
+            <button
+              key={feature.path}
+              className="kw-academyButton"
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenAcademy(feature.path);
+              }}
+            >
+              <span className="kw-academyIcon" aria-hidden>{feature.icon}</span>
+              <span>{isChinese ? feature.labelZh : feature.labelEn}</span>
+            </button>
+          ))}
         </div>
         {subject.subject === "chinese" && onOpenReading ? (
           <div className="kw-readingCard">
