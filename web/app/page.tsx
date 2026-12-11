@@ -671,6 +671,7 @@ const emptyTemplateForm: TemplateForm = {
 export default function Page() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [language, setLanguage] = useState<Language>("en");
+  const [booting, setBooting] = useState(true);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>("child");
   const [childView, setChildView] = useState<ChildView>("world");
@@ -755,7 +756,9 @@ export default function Page() {
     if (storedSession) {
       setIsSignedIn(true);
       setAppMode("child");
-      void loadFamily(storedSession.familyId);
+      void loadFamily(storedSession.familyId).finally(() => setBooting(false));
+    } else {
+      setBooting(false);
     }
   }, []);
 
@@ -1469,6 +1472,17 @@ export default function Page() {
     if (family) {
       saveWebSession(family.id, mode);
     }
+  }
+
+  if (booting) {
+    return (
+      <main className="kw-boot">
+        <div className="kw-bootCard">
+          <span className="kw-bootLogo">Koala Academy</span>
+          <span className="kw-bootDot" aria-hidden />
+        </div>
+      </main>
+    );
   }
 
   if (!isSignedIn) {
