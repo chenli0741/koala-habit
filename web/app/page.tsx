@@ -672,6 +672,7 @@ export default function Page() {
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [language, setLanguage] = useState<Language>("en");
   const [booting, setBooting] = useState(true);
+  const [gameNotice, setGameNotice] = useState<string | null>(null);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>("child");
   const [childView, setChildView] = useState<ChildView>("world");
@@ -761,6 +762,12 @@ export default function Page() {
       setBooting(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!gameNotice) return;
+    const timer = window.setTimeout(() => setGameNotice(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [gameNotice]);
 
   useEffect(() => {
     if (activeChild) {
@@ -1206,7 +1213,12 @@ export default function Page() {
       }
     } catch (error) {
       if (popup && !popup.closed) popup.close();
-      setMessage(readableRequestError(error, t));
+      if (error instanceof RequestError && error.status === 401) {
+        logout();
+        setMessage(language === "zh" ? "登录已过期，请重新登录后再试。" : "Your session expired. Please sign in again.");
+        return;
+      }
+      setGameNotice(readableRequestError(error, t));
     } finally {
       launchingAcademy.current = false;
     }
@@ -1541,19 +1553,26 @@ export default function Page() {
   if (appMode === "child" && activeChild) {
     if (childView === "world") {
       return (
-        <KoalaWorld
-          activeChild={activeChild}
-          children={family?.children ?? [activeChild]}
-          familyName={family?.name}
-          language={language}
-          missions={missions}
-          totalEnergy={totalEnergy}
-          onLanguage={setLanguage}
-          onLogout={logout}
-          onModeChange={switchAppMode}
-          onCompleteMission={(missionId, note) => completeTask(missionId, note)}
-          onLaunchMission={(missionId) => startAcademyPractice(missionId)}
-        />
+        <>
+          <KoalaWorld
+            activeChild={activeChild}
+            children={family?.children ?? [activeChild]}
+            familyName={family?.name}
+            language={language}
+            missions={missions}
+            totalEnergy={totalEnergy}
+            onLanguage={setLanguage}
+            onLogout={logout}
+            onModeChange={switchAppMode}
+            onCompleteMission={(missionId, note) => completeTask(missionId, note)}
+            onLaunchMission={(missionId) => startAcademyPractice(missionId)}
+          />
+          {gameNotice ? (
+            <div className="kw-worldToast" role="status">
+              {gameNotice}
+            </div>
+          ) : null}
+        </>
       );
     }
 
@@ -4523,13 +4542,23 @@ function academyRequestId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
+class RequestError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "RequestError";
+    this.status = status;
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${apiBaseUrl()}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
       ...init?.headers
-    }
+    },
+    signal: init?.signal ?? AbortSignal.timeout(20000)
   });
 
   if (!response.ok) {
@@ -4543,7 +4572,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       // Keep the generic HTTP error when the response is not JSON.
     }
 
-    throw new Error(message);
+    throw new RequestError(message, response.status);
   }
 
   return response.json() as Promise<T>;

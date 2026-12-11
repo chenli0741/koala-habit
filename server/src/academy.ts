@@ -38,7 +38,7 @@ function matches(expected: string, actual: string) {
 export function academyFamilySession(familyId: string) {
   const secret = process.env.HABIT_ACADEMY_SESSION_SECRET;
   if (!secret || Buffer.byteLength(secret) < 32) return undefined;
-  const payload = Buffer.from(JSON.stringify({ familyId, exp: Date.now() + 12 * 60 * 60 * 1000 })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ familyId, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 })).toString("base64url");
   return `${payload}.${hmac(secret, payload)}`;
 }
 

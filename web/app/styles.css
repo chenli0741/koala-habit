@@ -5137,6 +5137,31 @@ p {
   margin-left: -7px;
 }
 
+.kw-avatarBadge {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.kw-buildingBadgeAvatars .kw-avatarBadge + .kw-avatarBadge {
+  margin-left: -7px;
+}
+
+.kw-avatarStatus {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fffefa;
+  font-size: 8px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(32, 53, 43, 0.28);
+}
+
 .kw-buildingBadgeEmpty {
   width: 9px;
   height: 9px;
@@ -6454,4 +6479,22 @@ p {
   to {
     transform: rotate(360deg);
   }
+}
+
+.kw-worldToast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  z-index: 4000;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(24, 32, 26, 0.94);
+  color: #f4f1e6;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
 }
