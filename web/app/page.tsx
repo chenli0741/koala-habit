@@ -754,7 +754,7 @@ export default function Page() {
 
     if (storedSession) {
       setIsSignedIn(true);
-      setAppMode(storedSession.appMode ?? "child");
+      setAppMode("child");
       void loadFamily(storedSession.familyId);
     }
   }, []);
